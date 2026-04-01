@@ -1,4 +1,3 @@
-// ── Page shell
 .dept-page {
   padding: 0;
   margin: 0;
@@ -43,8 +42,8 @@
   50%       { opacity: 0.4; }
 }
 
-// ── Toolbar
-.toolbar-card {
+// ── Toolbar — transparent, no card background (matches employee toolbar)
+.dept-toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -242,7 +241,7 @@
 @media (max-width: 768px) {
   .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  .toolbar-card {
+  .dept-toolbar {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;

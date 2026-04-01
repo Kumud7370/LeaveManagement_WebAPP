@@ -1,13 +1,19 @@
 export interface DesignationResponseDto {
-  designationId: string;   
+  designationId: string;
   designationCode: string;
   designationName: string;
+  designationNameMr?: string;
+  designationNameEn?: string;
+  designationNameHi?: string;
   description?: string;
   level: number;
   isActive: boolean;
   employeeCount: number;
-  departmentId?: string;     
+  departmentId?: string;
   departmentName?: string;
+  departmentNameMr?: string;
+  departmentNameEn?: string;
+  departmentNameHi?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -15,6 +21,9 @@ export interface DesignationResponseDto {
 export interface CreateDesignationDto {
   designationCode: string;
   designationName: string;
+  designationNameMr?: string;
+  designationNameEn?: string;
+  designationNameHi?: string;
   description?: string;
   level: number;
   isActive?: boolean;
@@ -24,9 +33,15 @@ export interface CreateDesignationDto {
 export interface UpdateDesignationDto {
   designationCode?: string;
   designationName?: string;
+  // ── Trilingual fields — must be included so the backend receives them ──
+  designationNameMr?: string;
+  designationNameEn?: string;
+  designationNameHi?: string;
   description?: string;
   level?: number;
   isActive?: boolean;
+  // departmentId is required for update so the link is preserved/changed
+  departmentId?: string;
 }
 
 export interface DesignationFilterDto {

@@ -83,10 +83,7 @@ export class EmployeeDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * Returns the employee's display name in the active language.
-   * Strips any accidental language-prefix stored in the DB (e.g. "EN: ", "HI: ", "MR: ").
-   */
+ 
   getDisplayName(): string {
     if (!this.employee) return '';
     const lang = this.langService.currentLang;
@@ -97,11 +94,10 @@ export class EmployeeDetailsComponent implements OnInit, OnDestroy {
     if (lang === 'hi' && this.employee.fullNameHi) {
       return this.stripLangPrefix(this.employee.fullNameHi);
     }
-    // Marathi default
+ 
     return this.stripLangPrefix(this.employee.fullName ?? '');
   }
 
-  /** First name in active language */
   getFirstName(): string {
     if (!this.employee) return '';
     const lang = this.langService.currentLang;
@@ -110,7 +106,6 @@ export class EmployeeDetailsComponent implements OnInit, OnDestroy {
     return this.employee.firstNameMr;
   }
 
-  /** Last name in active language */
   getLastName(): string {
     if (!this.employee) return '';
     const lang = this.langService.currentLang;
@@ -119,10 +114,7 @@ export class EmployeeDetailsComponent implements OnInit, OnDestroy {
     return this.employee.lastNameMr;
   }
 
-  /**
-   * Removes a leading language tag like "EN: ", "HI: ", or "MR: " from a name string.
-   * Handles both upper and lower case variants.
-   */
+ 
   private stripLangPrefix(name: string): string {
     return name.replace(/^(EN|HI|MR|en|hi|mr):\s*/i, '').trim();
   }

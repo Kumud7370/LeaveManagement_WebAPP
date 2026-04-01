@@ -83,16 +83,26 @@
         <div class="dash-stat-body">
           <p class="dash-stat-label">Pending</p>
           <p class="dash-stat-value">{{ leavePending }}</p>
-          <p class="dash-stat-sub">awaiting approval</p>
+          <p class="dash-stat-sub">awaiting admin review</p>
+        </div>
+      </div>
+
+      <!-- In-pipeline: AdminApproved + NayabApproved -->
+      <div class="dash-stat dash-stat-teal">
+        <div class="dash-stat-icon"><i class="bi bi-arrow-repeat"></i></div>
+        <div class="dash-stat-body">
+          <p class="dash-stat-label">In Pipeline</p>
+          <p class="dash-stat-value">{{ leaveInPipeline }}</p>
+          <p class="dash-stat-sub">admin/nayab approved</p>
         </div>
       </div>
 
       <div class="dash-stat dash-stat-green">
         <div class="dash-stat-icon"><i class="bi bi-calendar-check"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Approved</p>
-          <p class="dash-stat-value">{{ leaveApproved }}</p>
-          <p class="dash-stat-sub">{{ leaveTotal > 0 ? Math.round((leaveApproved/leaveTotal)*100) : 0 }}% approval rate</p>
+          <p class="dash-stat-label">Fully Approved</p>
+          <p class="dash-stat-value">{{ leaveFullyApproved }}</p>
+          <p class="dash-stat-sub">{{ leaveTotal > 0 ? Math.round((leaveFullyApproved/leaveTotal)*100) : 0 }}% approval rate</p>
         </div>
       </div>
 
@@ -105,6 +115,14 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- ══ Leave Types & Balance ══════════════════════════════════ -->
+    <div class="dash-row-label">
+      <i class="bi bi-tag"></i> Leave Status Detail
+    </div>
+    <div class="dash-stats-grid dash-stats-grid-3">
+
       <div class="dash-stat dash-stat-slate">
         <div class="dash-stat-icon"><i class="bi bi-x-circle"></i></div>
         <div class="dash-stat-body">
@@ -114,38 +132,21 @@
         </div>
       </div>
 
-    </div>
-
-    <!-- ══ Leave Types & Balance ══════════════════════════════════ -->
-    <div class="dash-row-label">
-      <i class="bi bi-tag"></i> Leave Types & Balance
-    </div>
-    <div class="dash-stats-grid dash-stats-grid-3">
-
-      <div class="dash-stat dash-stat-orange">
-        <div class="dash-stat-icon"><i class="bi bi-tags-fill"></i></div>
-        <div class="dash-stat-body">
-          <p class="dash-stat-label">Leave Types</p>
-          <p class="dash-stat-value">{{ totalLeaveTypes }}</p>
-          <p class="dash-stat-sub">configured in system</p>
-        </div>
-      </div>
-
-      <div class="dash-stat dash-stat-green">
-        <div class="dash-stat-icon"><i class="bi bi-wallet2"></i></div>
-        <div class="dash-stat-body">
-          <p class="dash-stat-label">Avg Balance</p>
-          <p class="dash-stat-value">{{ avgLeaveBalance }}</p>
-          <p class="dash-stat-sub">days per employee</p>
-        </div>
-      </div>
-
       <div class="dash-stat dash-stat-blue">
-        <div class="dash-stat-icon"><i class="bi bi-bar-chart-steps"></i></div>
+        <div class="dash-stat-icon"><i class="bi bi-shield-check"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Total Balance Records</p>
-          <p class="dash-stat-value">{{ totalLeaveBalanceRecords }}</p>
-          <p class="dash-stat-sub">across all employees</p>
+          <p class="dash-stat-label">Admin Approved</p>
+          <p class="dash-stat-value">{{ leaveAdminApproved }}</p>
+          <p class="dash-stat-sub">forwarded to Nayab</p>
+        </div>
+      </div>
+
+      <div class="dash-stat dash-stat-teal">
+        <div class="dash-stat-icon"><i class="bi bi-shield-fill-check"></i></div>
+        <div class="dash-stat-body">
+          <p class="dash-stat-label">Nayab Approved</p>
+          <p class="dash-stat-value">{{ leaveNayabApproved }}</p>
+          <p class="dash-stat-sub">forwarded to Tehsildar</p>
         </div>
       </div>
 
@@ -343,27 +344,45 @@
         </div>
       </div>
 
-      <!-- Designation List -->
+      <!-- Leave Status Breakdown Table -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-award"></i> Designations</h3>
-          <span class="dash-badge dash-badge-blue">{{ totalDesignations }}</span>
+          <h3><i class="bi bi-list-check"></i> Status Breakdown</h3>
+          <span class="dash-badge dash-badge-blue">{{ leaveTotal }}</span>
         </div>
         <div class="dash-card-body-table">
-          <div *ngIf="designationList.length === 0" class="dash-empty">
-            <i class="bi bi-award"></i> No designation data
-          </div>
-          <table *ngIf="designationList.length > 0" class="dash-table">
-            <thead><tr><th>Designation</th><th>Employees</th></tr></thead>
+          <table class="dash-table">
+            <thead><tr><th>Status</th><th>Count</th><th>Share</th></tr></thead>
             <tbody>
-              <tr *ngFor="let d of designationList">
-                <td>
-                  <div class="dash-person">
-                    <div class="dash-avatar dash-avatar-purple">{{ (d.name || 'D')[0].toUpperCase() }}</div>
-                    <div class="dash-name">{{ d.name || d.designationName || '—' }}</div>
-                  </div>
-                </td>
-                <td><span class="dash-days">{{ d.employeeCount ?? d.totalEmployees ?? 0 }}</span></td>
+              <tr>
+                <td><span class="dash-status badge-pending">Pending</span></td>
+                <td><span class="dash-days">{{ leavePending }}</span></td>
+                <td>{{ leaveTotal > 0 ? Math.round((leavePending / leaveTotal) * 100) : 0 }}%</td>
+              </tr>
+              <tr>
+                <td><span class="dash-status badge-admin-approved">Admin Approved</span></td>
+                <td><span class="dash-days">{{ leaveAdminApproved }}</span></td>
+                <td>{{ leaveTotal > 0 ? Math.round((leaveAdminApproved / leaveTotal) * 100) : 0 }}%</td>
+              </tr>
+              <tr>
+                <td><span class="dash-status badge-nayab-approved">Nayab Approved</span></td>
+                <td><span class="dash-days">{{ leaveNayabApproved }}</span></td>
+                <td>{{ leaveTotal > 0 ? Math.round((leaveNayabApproved / leaveTotal) * 100) : 0 }}%</td>
+              </tr>
+              <tr>
+                <td><span class="dash-status badge-approved">Fully Approved</span></td>
+                <td><span class="dash-days">{{ leaveFullyApproved }}</span></td>
+                <td>{{ leaveTotal > 0 ? Math.round((leaveFullyApproved / leaveTotal) * 100) : 0 }}%</td>
+              </tr>
+              <tr>
+                <td><span class="dash-status badge-rejected">Rejected</span></td>
+                <td><span class="dash-days">{{ leaveRejected }}</span></td>
+                <td>{{ leaveTotal > 0 ? Math.round((leaveRejected / leaveTotal) * 100) : 0 }}%</td>
+              </tr>
+              <tr>
+                <td><span class="dash-status badge-cancelled">Cancelled</span></td>
+                <td><span class="dash-days">{{ leaveCancelled }}</span></td>
+                <td>{{ leaveTotal > 0 ? Math.round((leaveCancelled / leaveTotal) * 100) : 0 }}%</td>
               </tr>
             </tbody>
           </table>

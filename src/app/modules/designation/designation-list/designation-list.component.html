@@ -7,15 +7,15 @@
 
   <!-- Stat Cards -->
   <div class="stat-cards">
-    <div class="stat-card stat-card--blue">
+    <div class="desg-stat-card desg-stat-card--blue">
       <span class="stat-label">{{ langService.t('designation.stats.total') }}</span>
       <span class="stat-value">{{ totalCount }}</span>
     </div>
-    <div class="stat-card stat-card--green">
+    <div class="desg-stat-card desg-stat-card--green">
       <span class="stat-label">{{ langService.t('designation.stats.active') }}</span>
       <span class="stat-value">{{ activeCount }}</span>
     </div>
-    <div class="stat-card stat-card--red">
+    <div class="desg-stat-card desg-stat-card--red">
       <span class="stat-label">{{ langService.t('designation.stats.inactive') }}</span>
       <span class="stat-value">{{ inactiveCount }}</span>
     </div>
@@ -165,8 +165,6 @@
 
         <!-- ── Row 1: Code + Level ── -->
         <div class="form-grid form-grid-2">
-
-          <!-- Designation Code -->
           <div class="form-group">
             <label for="designationCode" class="required">{{ langService.t('designation.form.code') }}</label>
             <input type="text" id="designationCode" class="form-control"
@@ -179,7 +177,6 @@
             </div>
           </div>
 
-          <!-- Level -->
           <div class="form-group">
             <label for="level" class="required">{{ langService.t('designation.form.level') }}</label>
             <input type="number" id="level" class="form-control"
@@ -190,17 +187,12 @@
               {{ getErrorMessage('level') }}
             </div>
           </div>
-
         </div>
 
-        <!-- ── Row 2: Name fields (Marathi required | English required) ── -->
+        <!-- ── Row 2: Marathi + English ── -->
         <div class="form-grid form-grid-2">
-
-          <!-- Designation Name (Marathi) -->
           <div class="form-group">
-            <label for="designationNameMr" class="required">
-              {{ langService.t('designation.form.nameMr') }}
-            </label>
+            <label for="designationNameMr" class="required">{{ langService.t('designation.form.nameMr') }}</label>
             <input type="text" id="designationNameMr" class="form-control"
               formControlName="designationNameMr"
               placeholder="उदा. वरिष्ठ व्यवस्थापक"
@@ -210,11 +202,8 @@
             </div>
           </div>
 
-          <!-- Designation Name (English) -->
           <div class="form-group">
-            <label for="designationNameEn" class="required">
-              {{ langService.t('designation.form.nameEn') }}
-            </label>
+            <label for="designationNameEn" class="required">{{ langService.t('designation.form.nameEn') }}</label>
             <input type="text" id="designationNameEn" class="form-control"
               formControlName="designationNameEn"
               placeholder="e.g., Senior Manager"
@@ -223,17 +212,12 @@
               {{ getErrorMessage('designationNameEn') }}
             </div>
           </div>
-
         </div>
 
-        <!-- ── Row 3: Hindi name + Department + Status ── -->
+        <!-- ── Row 3: Hindi + Department + Status ── -->
         <div class="form-grid form-grid-3">
-
-          <!-- Designation Name (Hindi) -->
           <div class="form-group">
-            <label for="designationNameHi" class="required">
-              {{ langService.t('designation.form.nameHi') }}
-            </label>
+            <label for="designationNameHi" class="required">{{ langService.t('designation.form.nameHi') }}</label>
             <input type="text" id="designationNameHi" class="form-control"
               formControlName="designationNameHi"
               placeholder="उदा. वरिष्ठ प्रबंधक"
@@ -243,7 +227,6 @@
             </div>
           </div>
 
-          <!-- Department (optional) -->
           <div class="form-group">
             <label for="departmentId">{{ langService.t('designation.form.department') }}</label>
             <select id="departmentId" class="form-control" formControlName="departmentId">
@@ -252,7 +235,6 @@
             </select>
           </div>
 
-          <!-- Status -->
           <div class="form-group">
             <label>{{ langService.t('designation.form.status') }}</label>
             <div class="toggle-container">
@@ -267,7 +249,6 @@
               </span>
             </div>
           </div>
-
         </div>
 
         <!-- Description -->

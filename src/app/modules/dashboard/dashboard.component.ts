@@ -59,7 +59,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // ── Leave stats ────────────────────────────────────────────────
   leavePending = 0;
-  leaveApproved = 0;
+  leaveAdminApproved = 0;
+  leaveNayabApproved = 0;
+  leaveFullyApproved = 0;
   leaveRejected = 0;
   leaveCancelled = 0;
   leaveTotal = 0;
@@ -102,16 +104,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.loadingError = null;
 
     forkJoin({
-      employees: this.api.getActiveEmployees().pipe(catchError(() => of([]))),
-      depts: this.api.getActiveDepartments().pipe(catchError(() => of([]))),
-      designations: of([]),
-      leaveTypes: of([]),
-      leaveBalance: of([]),
-      pending: this.api.getPendingLeaves().pipe(catchError(() => of([]))),
-      allLeaves: this.api.filterLeaves({
-        pageNumber: 1, pageSize: 500,
-        sortBy: 'AppliedDate', sortDescending: true,
-      }).pipe(catchError(() => of(null))),
+      employees:    this.api.getActiveEmployees().pipe(catchError(() => of(null))),
+      depts:        this.api.getActiveDepartments().pipe(catchError(() => of(null))),
+      pending:      this.api.getPendingLeaves().pipe(catchError(() => of(null))),
+      upcoming:     this.api.get<any>('Leave/upcoming?days=14').pipe(catchError(() => of(null))),
+      leaveStats:   this.api.get<any>('Leave/statistics/status').pipe(catchError(() => of(null))),
+      allLeaves:    this.api.filterLeaves({
+                      pageNumber: 1, pageSize: 500,
+                      sortBy: 'AppliedDate', sortDescending: true,
+                    }).pipe(catchError(() => of(null))),
     })
       .pipe(
         takeUntil(this.destroy$),
@@ -121,10 +122,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
         next: (r) => {
           this.processEmployees(r.employees);
           this.processDepartments(r.depts);
-          this.processDesignations(r.designations);
-          this.processLeaveTypes(r.leaveTypes);
-          this.processLeaveBalances(r.leaveBalance);
           this.processPending(r.pending);
+          this.processUpcoming(r.upcoming);
+          this.processLeaveStats(r.leaveStats);
           this.processAllLeaves(r.allLeaves);
 
           this.buildLeaveDonut();
@@ -140,6 +140,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   // ── Processors ─────────────────────────────────────────────────
+
   private processEmployees(res: any): void {
     const list = res?.data ?? res ?? [];
     this.totalEmployees = Array.isArray(list) ? list.length : (res?.data?.totalCount ?? 0);
@@ -151,49 +152,58 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.totalDepartments = this.departmentList.length;
   }
 
-  private processDesignations(res: any): void {
-    const list = res?.data ?? res ?? [];
-    this.designationList = Array.isArray(list) ? list : [];
-    this.totalDesignations = this.designationList.length;
-  }
-
-  private processLeaveTypes(res: any): void {
-    const list = res?.data ?? res ?? [];
-    this.totalLeaveTypes = Array.isArray(list) ? list.length : 0;
-  }
-
-  private processLeaveBalances(res: any): void {
-    const list: any[] = res?.data ?? res ?? [];
-    if (!Array.isArray(list) || list.length === 0) return;
-    this.totalLeaveBalanceRecords = list.length;
-    const total = list.reduce((sum, b) => sum + (b.balance ?? b.remainingDays ?? b.remaining ?? 0), 0);
-    this.avgLeaveBalance = Math.round(total / list.length);
-  }
-
   private processPending(res: any): void {
     const list = res?.data ?? res ?? [];
     this.pendingLeavesList = Array.isArray(list) ? list.slice(0, 6) : [];
   }
 
+  private processUpcoming(res: any): void {
+    const list = res?.data ?? res ?? [];
+    this.upcomingLeaves = Array.isArray(list) ? list.slice(0, 5) : [];
+  }
+
+  /**
+   * Use the dedicated /Leave/statistics/status endpoint.
+   * Backend returns: { "Pending": 5, "AdminApproved": 2, "NayabApproved": 1,
+   *                    "FullyApproved": 10, "Rejected": 3, "Cancelled": 1 }
+   */
+  private processLeaveStats(res: any): void {
+    const stats: Record<string, number> = res?.data ?? res ?? {};
+    this.leavePending       = stats['Pending']       ?? 0;
+    this.leaveAdminApproved = stats['AdminApproved'] ?? 0;
+    this.leaveNayabApproved = stats['NayabApproved'] ?? 0;
+    this.leaveFullyApproved = stats['FullyApproved'] ?? 0;
+    this.leaveRejected      = stats['Rejected']      ?? 0;
+    this.leaveCancelled     = stats['Cancelled']     ?? 0;
+    this.leaveTotal = this.leavePending + this.leaveAdminApproved +
+                      this.leaveNayabApproved + this.leaveFullyApproved +
+                      this.leaveRejected + this.leaveCancelled;
+  }
+
+  /**
+   * allLeaves is used for chart data (trend, type breakdown) and
+   * populating the upcoming list when the dedicated endpoint is unavailable.
+   * Uses leaveStatusName (string) directly — no numeric mapping needed.
+   */
   private processAllLeaves(res: any): void {
     const items: any[] = res?.data?.items ?? res?.data ?? [];
     this.allLeaveItems = Array.isArray(items) ? items : [];
-    const today = new Date();
-    this.upcomingLeaves = this.allLeaveItems
-      .filter(l => this.statusName(l.leaveStatus) === 'Approved' && new Date(l.startDate) >= today)
-      .slice(0, 5);
-    this.leaveTotal = this.allLeaveItems.length;
-    this.leavePending = this.allLeaveItems.filter(l => this.statusName(l.leaveStatus) === 'Pending').length;
-    this.leaveApproved = this.allLeaveItems.filter(l => this.statusName(l.leaveStatus) === 'Approved').length;
-    this.leaveRejected = this.allLeaveItems.filter(l => this.statusName(l.leaveStatus) === 'Rejected').length;
-    this.leaveCancelled = this.allLeaveItems.filter(l => this.statusName(l.leaveStatus) === 'Cancelled').length;
   }
 
   // ── Chart builders ─────────────────────────────────────────────
+
   private buildLeaveDonut(): void {
+    // Show the full approval pipeline breakdown in the donut
     this.leaveDonutChart = {
       ...this.leaveDonutChart,
-      series: [this.leavePending, this.leaveApproved, this.leaveRejected, this.leaveCancelled],
+      series: [
+        this.leavePending,
+        this.leaveAdminApproved,
+        this.leaveNayabApproved,
+        this.leaveFullyApproved,
+        this.leaveRejected,
+        this.leaveCancelled,
+      ],
     };
   }
 
@@ -217,16 +227,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
       const lbl = new Date(leave.appliedDate)
         .toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
       if (!buckets[lbl]) return;
-      const s = this.statusName(leave.leaveStatus);
-      if (s === 'Pending') buckets[lbl].p++;
-      if (s === 'Approved') buckets[lbl].a++;
-      if (s === 'Rejected') buckets[lbl].r++;
+      // Use leaveStatusName (string from backend) directly
+      const s: string = leave.leaveStatusName ?? leave.leaveStatus ?? '';
+      if (s === 'Pending')       buckets[lbl].p++;
+      if (s === 'FullyApproved') buckets[lbl].a++;
+      if (s === 'Rejected')      buckets[lbl].r++;
     });
 
     this.leaveTrendLineChart = {
       ...this.leaveTrendLineChart,
       series: [
-        { name: 'Pending', data: labels.map(l => buckets[l].p) },
+        { name: 'Pending',  data: labels.map(l => buckets[l].p) },
         { name: 'Approved', data: labels.map(l => buckets[l].a) },
         { name: 'Rejected', data: labels.map(l => buckets[l].r) },
       ],
@@ -235,7 +246,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private buildLeaveTypeBarChart(): void {
-    // Group allLeaveItems by leaveTypeName
     const typeCounts: Record<string, number> = {};
     this.allLeaveItems.forEach(l => {
       const name = l.leaveTypeName ?? 'Other';
@@ -299,17 +309,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
       xaxis: { categories: [], labels: { style: { fontSize: '11px', colors: [] } } },
       yaxis: baseYAxis('Requests'),
       colors: [this.C.blue, this.C.purple, this.C.teal, this.C.orange,
-      this.C.green, this.C.yellow, this.C.crimson],
+               this.C.green, this.C.yellow, this.C.crimson],
       grid: baseGrid, legend: baseLegend,
       fill: { opacity: 1 },
       tooltip: { y: { formatter: (v: number) => `${v} requests` } },
     };
 
+    // 6-segment donut matching the full approval pipeline
     this.leaveDonutChart = {
-      series: [0, 0, 0, 0],
+      series: [0, 0, 0, 0, 0, 0],
       chart: { type: 'donut', height: 280, fontFamily: "'Inter',sans-serif" },
-      labels: ['Pending', 'Approved', 'Rejected', 'Cancelled'],
-      colors: [this.C.yellow, this.C.green, this.C.red, this.C.gray],
+      labels: ['Pending', 'Admin Approved', 'Nayab Approved', 'Fully Approved', 'Rejected', 'Cancelled'],
+      colors: [this.C.yellow, this.C.blue, this.C.teal, this.C.green, this.C.red, this.C.gray],
       legend: { ...baseLegend, position: 'bottom' },
       plotOptions: {
         pie: {
@@ -327,7 +338,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
       dataLabels: {
         enabled: true,
-        formatter: (v: number) => Math.round(v) + '%',
+        formatter: (v: number) => v > 0 ? Math.round(v) + '%' : '',
         style: { fontSize: '12px', fontWeight: 'bold', colors: ['#fff'] },
       },
       tooltip: { y: { formatter: (v: number) => `${v} leaves` } },
@@ -338,7 +349,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       chart: { type: 'donut', height: 280, fontFamily: "'Inter',sans-serif" },
       labels: [],
       colors: [this.C.navy, this.C.blue, this.C.teal, this.C.purple,
-      this.C.green, this.C.yellow, this.C.orange, this.C.crimson],
+               this.C.green, this.C.yellow, this.C.orange, this.C.crimson],
       legend: { ...baseLegend, position: 'bottom' },
       plotOptions: { pie: { donut: { size: '55%' } } },
       dataLabels: {
@@ -351,16 +362,59 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   // ── Public helpers ─────────────────────────────────────────────
+
+  /**
+   * Returns human-readable status name from either:
+   * - a string like "FullyApproved" → "Fully Approved"
+   * - the leaveStatusName field returned directly by the backend
+   */
   statusName(status: any): string {
-    if (typeof status === 'string' && isNaN(+status)) return status;
-    return ({ 0: 'Pending', 1: 'Approved', 2: 'Rejected', 3: 'Cancelled' } as any)[Number(status)] ?? 'Pending';
+    if (status == null) return 'Pending';
+    const s = String(status);
+    const map: Record<string, string> = {
+      'Pending':       'Pending',
+      'AdminApproved': 'Admin Approved',
+      'NayabApproved': 'Nayab Approved',
+      'FullyApproved': 'Fully Approved',
+      'Rejected':      'Rejected',
+      'Cancelled':     'Cancelled',
+      // numeric fallbacks (should not be needed since backend sends strings)
+      '0': 'Pending',
+      '1': 'Admin Approved',
+      '2': 'Nayab Approved',
+      '3': 'Fully Approved',
+      '4': 'Rejected',
+      '5': 'Cancelled',
+    };
+    return map[s] ?? s;
   }
-  statusClass(s: any): string { return `badge-${this.statusName(s).toLowerCase()}`; }
+
+  statusClass(status: any): string {
+    const raw = String(status ?? '');
+    const key = (['0','Pending'].includes(raw))        ? 'pending'
+              : (['1','AdminApproved'].includes(raw))  ? 'admin-approved'
+              : (['2','NayabApproved'].includes(raw))  ? 'nayab-approved'
+              : (['3','FullyApproved'].includes(raw))  ? 'approved'
+              : (['4','Rejected'].includes(raw))       ? 'rejected'
+              : (['5','Cancelled'].includes(raw))      ? 'cancelled'
+              : 'pending';
+    return `badge-${key}`;
+  }
+
   fmt(d: string | Date): string {
     if (!d) return '—';
     return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
+
   get Math() { return Math; }
+
+  // Convenience getters for template — "approved" means FullyApproved
+  get leaveApproved(): number { return this.leaveFullyApproved; }
+
+  /** All leaves that are in any stage of approval (for "in-pipeline" count) */
+  get leaveInPipeline(): number {
+    return this.leaveAdminApproved + this.leaveNayabApproved;
+  }
 
   private last7Labels(): string[] {
     return Array.from({ length: 7 }, (_, i) => {

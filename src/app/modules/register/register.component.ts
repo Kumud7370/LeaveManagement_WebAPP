@@ -3,14 +3,7 @@ import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
-/**
- * Public self-registration has been removed from this system.
- * All user accounts are created directly by the Admin via the
- * Admin Management panel (POST /api/admin-management/users).
- *
- * This component now simply redirects to the login page.
- * You can safely delete this component and its route if you no longer need it.
- */
+
 @Component({
   selector: 'app-register',
   standalone: true,
