@@ -220,9 +220,14 @@ export class DesignationListComponent implements OnInit, OnDestroy {
         // Show the name appropriate for the current language
         valueGetter: (params: any) => {
           const lang = this.langService.currentLang;
-          return lang === 'hi' ? (params.data?.designationNameHi || params.data?.designationName)
-            : lang === 'en' ? (params.data?.designationNameEn || params.data?.designationName)
-              : (params.data?.designationNameMr || params.data?.designationName);
+          const d = params.data;
+          if (!d) return '';
+          if (lang === 'hi')
+            return d.designationNameHi || d.designationNameEn || d.designationName || '';
+          if (lang === 'en')
+            return d.designationNameEn || d.designationName || '';
+          // Marathi (default)
+          return d.designationNameMr || d.designationName || '';
         },
         flex: 1, minWidth: 180,
         cellStyle: { fontWeight: '600', color: '#1f2937', fontSize: '13px' },
@@ -236,9 +241,19 @@ export class DesignationListComponent implements OnInit, OnDestroy {
             ? `<span style="font-family:'Monaco','Courier New',monospace;font-size:0.82rem;font-weight:600;color:#374151;">${params.value}</span>`
             : '<span style="color:#9ca3af;">—</span>',
       },
-      {
+     {
         headerName: this.langService.t('designation.col.dept'),
-        field: 'departmentName',
+        valueGetter: (params: any) => {
+          const lang = this.langService.currentLang;
+          const d = params.data;
+          if (!d) return '';
+          if (lang === 'hi')
+            return d.departmentNameHi || d.departmentName || '';
+          if (lang === 'en')
+            return d.departmentNameEn || d.departmentName || '';
+          // Marathi (default)
+          return d.departmentNameMr || d.departmentName || '';
+        },
         width: 170, minWidth: 140,
         cellRenderer: (params: ICellRendererParams) =>
           params.value
@@ -373,6 +388,7 @@ export class DesignationListComponent implements OnInit, OnDestroy {
       };
       this.designationService.getFilteredDesignations(filter).subscribe({
         next: (response) => {
+          console.log('Designation API response:', response.data);
           this.rowData = response?.data ?? [];
           const pagination = response?.pagination;
           if (pagination) {

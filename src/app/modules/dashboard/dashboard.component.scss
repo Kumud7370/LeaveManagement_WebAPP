@@ -231,3 +231,14 @@ $bg:     #f8fafc;
   .dash-stats-grid-5,
   .dash-stats-grid-3 { grid-template-columns: 1fr; }
 }
+// Avatar colour variants (add these if not already present)
+.dash-avatar-teal   { background: #ccfbf1; color: #0f766e; }
+.dash-avatar-purple { background: #f3e8ff; color: #6d28d9; }
+ 
+// Status badges — the full approval pipeline
+.badge-pending        { background: #fef9c3; color: #92400e; }
+.badge-admin-approved { background: #dbeafe; color: #1d4ed8; }
+.badge-nayab-approved { background: #ccfbf1; color: #0f766e; }
+.badge-approved       { background: #dcfce7; color: #166534; }
+.badge-rejected       { background: #fee2e2; color: #991b1b; }
+.badge-cancelled      { background: #f1f5f9; color: #475569; }
