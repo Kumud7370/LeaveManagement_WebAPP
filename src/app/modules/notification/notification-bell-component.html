@@ -1,0 +1,115 @@
+<!-- src/app/modules/notification/notification-bell-component.html -->
+
+<!-- ── Toast stack (fixed, top-right) ───────────────────────────── -->
+<div class="nb-toast-container">
+  <div
+    *ngFor="let toast of toasts"
+    class="nb-toast"
+    [class.nb-toast--visible]="toast.visible"
+    [style.border-left-color]="getTypeColor(toast.type)"
+    (click)="navigateFromToast(toast)">
+
+    <div class="nb-toast__icon"
+         [style.color]="getTypeColor(toast.type)"
+         [style.background]="getTypeColor(toast.type) + '18'">
+      <i class="bi" [ngClass]="getTypeIcon(toast.type)"></i>
+    </div>
+
+    <div class="nb-toast__body">
+      <div class="nb-toast__title">{{ toast.title }}</div>
+      <div class="nb-toast__msg">{{ toast.message }}</div>
+    </div>
+
+    <button class="nb-toast__close"
+      (click)="removeToast(toast.id); $event.stopPropagation()"
+      title="Close">
+      <i class="bi bi-x"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ── Bell button + dropdown panel ────────────────────────────── -->
+<div class="nb-wrapper">
+
+  <button class="nb-bell"
+    (click)="toggleOpen()"
+    [class.nb-bell--active]="isOpen"
+    title="Notifications"
+    aria-label="Notifications">
+    <i class="bi bi-bell-fill"></i>
+    <span *ngIf="unreadCount > 0" class="nb-badge">{{ unreadLabel }}</span>
+  </button>
+
+  <div class="nb-panel" *ngIf="isOpen">
+
+    <!-- Header -->
+    <div class="nb-panel__header">
+      <span class="nb-panel__title">
+        <i class="bi bi-bell"></i>
+        Notifications
+        <span *ngIf="unreadCount > 0" class="nb-panel__count">{{ unreadCount }} new</span>
+      </span>
+      <div class="nb-panel__actions">
+        <button *ngIf="unreadCount > 0" class="nb-action-btn"
+          (click)="markAllRead()" [disabled]="markingAll" title="Mark all as read">
+          <i class="bi" [ngClass]="markingAll ? 'bi-hourglass-split' : 'bi-check-all'"></i>
+        </button>
+        <button class="nb-action-btn" (click)="clearRead()" title="Clear read">
+          <i class="bi bi-trash3"></i>
+        </button>
+        <button class="nb-action-btn" (click)="loadNotifications(true)" title="Refresh">
+          <i class="bi bi-arrow-clockwise" [class.nb-spin]="loading"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading && notifications.length === 0" class="nb-state">
+      <div class="nb-spinner"></div>
+      <span>Loading...</span>
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!loading && notifications.length === 0" class="nb-state">
+      <i class="bi bi-bell-slash nb-state__icon"></i>
+      <span>No notifications yet</span>
+    </div>
+
+    <!-- List -->
+    <ul class="nb-list" *ngIf="notifications.length > 0">
+      <li *ngFor="let n of notifications"
+        class="nb-item"
+        [class.nb-item--unread]="!n.isRead"
+        (click)="navigateToReference(n)">
+
+        <div class="nb-item__icon"
+             [style.background]="getTypeColor(n.type) + '1a'"
+             [style.color]="getTypeColor(n.type)">
+          <i class="bi" [ngClass]="getTypeIcon(n.type)"></i>
+        </div>
+
+        <div class="nb-item__body">
+          <div class="nb-item__title">{{ n.title }}</div>
+          <div class="nb-item__msg">{{ n.message }}</div>
+          <div class="nb-item__time">{{ timeAgo(n.createdAt) }}</div>
+        </div>
+
+        <div class="nb-item__meta">
+          <span *ngIf="!n.isRead" class="nb-dot"
+            (click)="markRead(n, $event)" title="Mark as read"></span>
+          <button class="nb-del-btn" (click)="deleteOne(n, $event)" title="Delete">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Footer -->
+    <div class="nb-panel__footer" *ngIf="notifications.length > 0">
+      <button class="nb-load-more" (click)="loadNotifications(true)">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+
+  </div>
+</div>

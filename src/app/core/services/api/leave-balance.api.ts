@@ -114,5 +114,20 @@ export class LeaveBalanceService {
     );
   }
 
-  
+  // Add to leave-balance.api.ts
+getBalancesForEmployees(
+  employeeIds: string[], year: number
+): Observable<ApiResponse<LeaveBalance[][]>> {
+  // Fetch all balances for current year filtered to these employees
+  return this.apiClient.post<ApiResponse<LeaveBalance[][]>>(
+    `${this.endpoint}/filter`,
+    {
+      pageNumber: 1,
+      pageSize: 1000,
+      year,
+      sortBy: 'year',
+      sortDescending: false
+    }
+  );
+}
 }

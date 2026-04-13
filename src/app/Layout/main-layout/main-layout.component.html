@@ -4,11 +4,7 @@
   <div class="content-wrapper" [class.sidebar-expanded]="isSidebarExpanded">
     <header class="main-header">
       <div class="header-left">
-        <button
-          class="menu-toggle"
-          (click)="toggleSidebar()"
-          aria-label="Toggle menu"
-        >
+        <button class="menu-toggle" (click)="toggleSidebar()" aria-label="Toggle menu">
           <i class="fas fa-bars"></i>
         </button>
         <div class="breadcrumb">
@@ -23,18 +19,37 @@
 
           <app-language-switcher></app-language-switcher>
 
-          <button class="action-button" aria-label="Notifications">
-            <i class="fas fa-bell"></i>
-            <span class="notification-badge">5</span>
-          </button>
+          <!-- REPLACED: static bell button → NotificationBellComponent -->
+          <app-notification-bell></app-notification-bell>
 
-          <button
-            class="action-button"
-            aria-label="Settings"
-            (click)="openSettings()"
-          >
-            <i class="fas fa-cog"></i>
-          </button>
+          <!-- Replace the existing settings button with this -->
+          <div class="settings-dropdown-wrapper" style="position:relative;">
+            <button class="action-button" aria-label="Settings" (click)="toggleSettingsMenu($event)">
+              <i class="fas fa-cog"></i>
+            </button>
+
+            <div class="settings-dropdown" *ngIf="showSettingsMenu" (click)="$event.stopPropagation()">
+              <button class="settings-dropdown-item" (click)="goToSettings()">
+                <i class="fas fa-sliders-h"></i>
+                <span>Settings</span>
+              </button>
+              <button class="settings-dropdown-item" (click)="goToProfile()">
+                <i class="fas fa-user-circle"></i>
+                <span>Profile</span>
+              </button>
+              <div class="settings-dropdown-divider"></div>
+              <button class="settings-dropdown-item" (click)="toggleTheme()">
+                <i class="fas" [class.fa-moon]="currentTheme === 'light'" [class.fa-sun]="currentTheme === 'dark'"></i>
+                <span>{{ currentTheme === 'light' ? 'Dark Mode' : 'Light Mode' }}</span>
+              </button>
+              <div class="settings-dropdown-divider"></div>
+              <button class="settings-dropdown-item settings-dropdown-item--danger" (click)="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+
         </div>
       </div>
     </header>
@@ -43,4 +58,7 @@
       <router-outlet></router-outlet>
     </main>
   </div>
+  <!-- Profile Modal -->
+  <app-profile-modal *ngIf="showProfileModal" (closed)="showProfileModal = false">
+  </app-profile-modal>
 </div>

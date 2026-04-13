@@ -78,8 +78,7 @@
             </div>
             <div class="form-group">
               <label class="required">{{ langService.t('empform.field.gender') }}</label>
-              <select formControlName="gender" class="form-control"
-                [class.invalid]="isFieldInvalid('gender')">
+              <select formControlName="gender" class="form-control" [class.invalid]="isFieldInvalid('gender')">
                 <option *ngFor="let option of genderOptions" [value]="option.value">
                   {{ option.label }}
                 </option>
@@ -98,8 +97,7 @@
           <div class="form-row">
             <div class="form-group">
               <label class="required">{{ langService.t('empform.field.email') }}</label>
-              <input type="email" formControlName="email" class="form-control"
-                [class.invalid]="isFieldInvalid('email')"
+              <input type="email" formControlName="email" class="form-control" [class.invalid]="isFieldInvalid('email')"
                 [placeholder]="langService.t('empform.placeholder.email')" />
               <span class="error-message" *ngIf="isFieldInvalid('email')">
                 {{ getFieldError('email') }}
@@ -108,8 +106,7 @@
             <div class="form-group">
               <label class="required">{{ langService.t('empform.field.phone') }}</label>
               <input type="tel" formControlName="phoneNumber" class="form-control"
-                [class.invalid]="isFieldInvalid('phoneNumber')"
-                placeholder="+1234567890" />
+                [class.invalid]="isFieldInvalid('phoneNumber')" placeholder="+1234567890" />
               <span class="error-message" *ngIf="isFieldInvalid('phoneNumber')">
                 {{ getFieldError('phoneNumber') }}
               </span>
@@ -147,15 +144,13 @@
           <div class="form-row">
             <div class="form-group">
               <label class="required">{{ langService.t('empform.field.city') }}</label>
-              <input type="text" formControlName="city" class="form-control"
-                [class.invalid]="isFieldInvalid('city')"
+              <input type="text" formControlName="city" class="form-control" [class.invalid]="isFieldInvalid('city')"
                 [placeholder]="langService.t('empform.placeholder.city')" />
               <span class="error-message" *ngIf="isFieldInvalid('city')">{{ getFieldError('city') }}</span>
             </div>
             <div class="form-group">
               <label class="required">{{ langService.t('empform.field.state') }}</label>
-              <input type="text" formControlName="state" class="form-control"
-                [class.invalid]="isFieldInvalid('state')"
+              <input type="text" formControlName="state" class="form-control" [class.invalid]="isFieldInvalid('state')"
                 [placeholder]="langService.t('empform.placeholder.state')" />
               <span class="error-message" *ngIf="isFieldInvalid('state')">{{ getFieldError('state') }}</span>
             </div>
@@ -187,11 +182,15 @@
             <div class="form-group">
               <label class="required">{{ langService.t('empform.field.department') }}</label>
               <select formControlName="departmentId" class="form-control"
-                [class.invalid]="isFieldInvalid('departmentId')">
+                [class.invalid]="isFieldInvalid('departmentId')"
+                (change)="onDepartmentChange($any($event.target).value)">
                 <option value="">
-                  {{ isDepartmentsLoading ? langService.t('common.loading') : langService.t('empform.placeholder.selectDept') }}
+                  {{ isDepartmentsLoading ? langService.t('common.loading')
+                  : langService.t('empform.placeholder.selectDept') }}
                 </option>
-                <option *ngFor="let dept of departments" [value]="dept.id">{{ dept.name }}</option>
+                <option *ngFor="let dept of departments" [value]="dept.id">
+                  {{ dept.name }}
+                </option>
               </select>
               <span class="error-message" *ngIf="isFieldInvalid('departmentId')">
                 {{ getFieldError('departmentId') }}
@@ -202,9 +201,15 @@
               <select formControlName="designationId" class="form-control"
                 [class.invalid]="isFieldInvalid('designationId')">
                 <option value="">
-                  {{ isDesignationsLoading ? langService.t('common.loading') : langService.t('empform.placeholder.selectDesig') }}
+                  {{ isDesignationsLoading
+                  ? langService.t('common.loading')
+                  : (!employeeForm.get('departmentId')?.value
+                  ? langService.t('empform.placeholder.selectDeptFirst')
+                  : langService.t('empform.placeholder.selectDesig')) }}
                 </option>
-                <option *ngFor="let desig of designations" [value]="desig.id">{{ desig.name }}</option>
+                <option *ngFor="let desig of designations" [value]="desig.id">
+                  {{ desig.name }}
+                </option>
               </select>
               <span class="error-message" *ngIf="isFieldInvalid('designationId')">
                 {{ getFieldError('designationId') }}
@@ -281,8 +286,8 @@
         <button type="submit" class="btn btn-primary" [disabled]="isSaving">
           <i class="fas" [class.fa-spinner]="isSaving" [class.fa-spin]="isSaving" [class.fa-save]="!isSaving"></i>
           {{ isSaving
-              ? (isEditMode ? langService.t('common.updating') : langService.t('common.creating'))
-              : (isEditMode ? langService.t('empform.updateBtn') : langService.t('empform.createBtn')) }}
+          ? (isEditMode ? langService.t('common.updating') : langService.t('common.creating'))
+          : (isEditMode ? langService.t('empform.updateBtn') : langService.t('empform.createBtn')) }}
         </button>
       </div>
 

@@ -7,6 +7,7 @@ export interface LeaveBalance {
   leaveTypeName?: string;
   leaveTypeCode?: string;
   leaveTypeColor?: string;
+  isPaidLeave?: boolean;
   year: number;
   totalAllocated: number;
   consumed: number;

@@ -1,8 +1,11 @@
 export interface LeaveType {
   id: string;
   name: string;
+  nameMr?: string;      
+  nameHi?: string;
   code: string;
   description: string;
+  isPaidLeave: boolean;
   maxDaysPerYear: number;
   isCarryForward: boolean;
   maxCarryForwardDays: number;

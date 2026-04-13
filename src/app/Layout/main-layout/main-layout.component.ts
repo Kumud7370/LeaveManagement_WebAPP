@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router, ActivatedRoute, NavigationEnd } from '@angular/router';
@@ -8,12 +8,10 @@ import { ThemeService } from '../../shared/services/theme.service';
 import { LanguageSwitcherComponent } from '../../shared/language-switcher.component';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import {
-  OffcanvasBodyComponent,
-  OffcanvasComponent,
-  OffcanvasHeaderComponent,
-  OffcanvasTitleDirective
-} from '@coreui/angular';
+import { OffcanvasModule } from '@coreui/angular';
+import { ProfileModalComponent } from '../../modules/profile/profile-modal.component';
+import { NotificationBellComponent } from '../../modules/notification/notification-bell-component';
+
 
 @Component({
   selector: 'app-main-layout',
@@ -25,11 +23,10 @@ import {
     FormsModule,
     RouterModule,
     SidebarComponent,
-    LanguageSwitcherComponent,   // ← added
-    OffcanvasComponent,
-    OffcanvasHeaderComponent,
-    OffcanvasTitleDirective,
-    OffcanvasBodyComponent
+    LanguageSwitcherComponent,
+    OffcanvasModule,
+    NotificationBellComponent,  
+    ProfileModalComponent,
   ],
 })
 export class MainLayoutComponent implements OnInit, OnDestroy {
@@ -43,6 +40,9 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   isSidebarExpanded = true;
   currentPageTitle = 'Dashboard';
   isOffcanvasVisible = false;
+  showSettingsMenu = false;
+  get currentTheme() { return this.themeService.currentTheme; }
+  showProfileModal = false;
 
   filterData = {
     fromDate: '',
@@ -55,6 +55,8 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     weightTo: null,
     wasteType: ''
   };
+
+
 
   ngOnInit(): void {
     this.sidebarService.sidebarState$.subscribe((state) => {
@@ -82,21 +84,42 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  toggleSidebar(): void {
-    this.sidebarService.toggle();
-  }
+ toggleSidebar(): void { this.sidebarService.toggle(); }
 
-  openSettings(): void {
-    this.router.navigate(['/settings']);
-  }
+@HostListener('document:click')
+onDocClick() { this.showSettingsMenu = false; }
 
-  toggleOffcanvas(): void {
-    this.isOffcanvasVisible = !this.isOffcanvasVisible;
-  }
+toggleSettingsMenu(e: Event): void {
+  e.stopPropagation();
+  this.showSettingsMenu = !this.showSettingsMenu;
+}
 
-  closeOffcanvas(): void {
-    this.isOffcanvasVisible = false;
-  }
+goToSettings(): void {
+  this.showSettingsMenu = false;
+  this.router.navigate(['/settings']);
+}
+
+goToProfile(): void {
+  this.showSettingsMenu = false;
+  this.showProfileModal = true;
+}
+
+toggleTheme(): void {
+  this.themeService.toggleTheme();
+  this.showSettingsMenu = false;
+}
+
+logout(): void {
+  this.showSettingsMenu = false;
+  ['UserId','EmployeeId','SiteName','RoleName','token','refreshToken',
+   'deviceId','username','Email','FirstName','LastName'].forEach(k => sessionStorage.removeItem(k));
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  this.router.navigate(['/login']);
+}
+
+  toggleOffcanvas(): void { this.isOffcanvasVisible = !this.isOffcanvasVisible; }
+  closeOffcanvas(): void { this.isOffcanvasVisible = false; }
 
   onOffcanvasVisibilityChange(visible: boolean): void {
     this.isOffcanvasVisible = visible;
@@ -104,22 +127,13 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   resetFilters(): void {
     this.filterData = {
-      fromDate: '',
-      toDate: '',
-      weighbridge: '',
-      ward: '',
-      agency: '',
-      vehicleNumber: '',
-      weightFrom: null,
-      weightTo: null,
-      wasteType: ''
+      fromDate: '', toDate: '', weighbridge: '', ward: '',
+      agency: '', vehicleNumber: '', weightFrom: null, weightTo: null, wasteType: ''
     };
     this.initializeDefaultDates();
   }
 
-  applyFilters(): void {
-    this.closeOffcanvas();
-  }
+  applyFilters(): void { this.closeOffcanvas(); }
 
   private initializeDefaultDates(): void {
     const today = new Date();
@@ -133,9 +147,8 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   private getDeepestChild(route: ActivatedRoute): ActivatedRoute {
-    while (route.firstChild) {
-      route = route.firstChild;
-    }
+    while (route.firstChild) route = route.firstChild;
     return route;
   }
 }
+

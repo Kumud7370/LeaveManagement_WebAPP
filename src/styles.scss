@@ -1,4 +1,4 @@
-@import 'styles-theme';
+@use 'styles-theme';
 /* Import Font Awesome */
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
 
@@ -95,8 +95,6 @@ h1, h2, h3, h4, h5, h6 {
 .ag-theme-quartz .ag-cell:last-child {
   border-right: none !important;
 }
-
-/* Floating filter background */
 .ag-theme-quartz .ag-header-row-floating-filter {
   background-color: #f9fafb !important;
 }
@@ -105,7 +103,15 @@ h1, h2, h3, h4, h5, h6 {
   z-index: 99999 !important;
 }
 
-
+[data-theme="dark"] .ag-theme-quartz .ag-cell {
+  border-right: 1px solid #2e3347 !important;
+}
+[data-theme="dark"] .ag-theme-quartz .ag-cell:last-child {
+  border-right: none !important;
+}
+[data-theme="dark"] .ag-theme-quartz .ag-header-row-floating-filter {
+  background-color: #252838 !important;
+} 
 
 
 

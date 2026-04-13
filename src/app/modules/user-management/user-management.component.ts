@@ -30,8 +30,6 @@ type ModalMode = 'createEmployee' | 'createSenior' | 'resetPassword' | 'viewDeta
   selector: 'app-user-management',
   standalone: true,
   encapsulation: ViewEncapsulation.None,
-  // UserActionCellRendererComponent removed from imports — it's used inside cellRenderer
-  // not directly in the template, so it was causing TS-998113 warning
   imports: [CommonModule, FormsModule, ReactiveFormsModule, AgGridAngular],
   templateUrl: './user-management.component.html',
   styleUrls: ['./user-management.component.scss'],
@@ -86,7 +84,7 @@ export class UserManagementComponent implements OnInit, OnDestroy {
     private employeeService: EmployeeService,
     private departmentService: DepartmentService,
     private cdr: ChangeDetectorRef,
-    public  langService: LanguageService
+    public langService: LanguageService
   ) { }
 
   ngOnInit(): void {
@@ -94,11 +92,22 @@ export class UserManagementComponent implements OnInit, OnDestroy {
     this.buildColumnDefs();
     this.loadUsers();
 
-    // Rebuild column headers when language switches
     this.langService.lang$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.buildColumnDefs();
       if (this.gridApi) this.gridApi.setGridOption('columnDefs', this.columnDefs);
       this.cdr.detectChanges();
+    });
+
+    // ADD — rebuild on theme change so badge/status cell colors update
+    const themeObserver = new MutationObserver(() => {
+      this.buildColumnDefs();
+      if (this.gridApi) {
+        this.gridApi.setGridOption('columnDefs', this.columnDefs);
+        this.gridApi.refreshCells({ force: true });
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme']
     });
   }
 
@@ -122,6 +131,7 @@ export class UserManagementComponent implements OnInit, OnDestroy {
   // ── Column Definitions ──────────────────────────────────────────
 
   buildColumnDefs(): void {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     this.columnDefs = [
       {
         headerName: this.langService.t('um.col.actions'),
@@ -153,16 +163,22 @@ export class UserManagementComponent implements OnInit, OnDestroy {
         },
         cellRenderer: (p: any) => {
           const role = p.value || '—';
-          const map: Record<string, [string, string]> = {
-            Admin:          ['#dbeafe', '#1d4ed8'],
-            Tehsildar:      ['#f3e8ff', '#7c3aed'],
+          const map: Record<string, [string, string]> = isDark ? {
+            Admin: ['rgba(59,130,246,0.25)', '#93c5fd'],
+            Tehsildar: ['rgba(139,92,246,0.25)', '#c4b5fd'],
+            NayabTehsildar: ['rgba(99,102,241,0.25)', '#a5b4fc'],
+            Employee: ['rgba(16,185,129,0.25)', '#6ee7b7'],
+            HR: ['rgba(234,179,8,0.25)', '#fcd34d'],
+          } : {
+            Admin: ['#dbeafe', '#1d4ed8'],
+            Tehsildar: ['#f3e8ff', '#7c3aed'],
             NayabTehsildar: ['#e0e7ff', '#4338ca'],
-            Employee:       ['#d1fae5', '#065f46'],
-            HR:             ['#fef9c3', '#854d0e'],
+            Employee: ['#d1fae5', '#065f46'],
+            HR: ['#fef9c3', '#854d0e'],
           };
-          const [bg, color] = map[role] ?? ['#f3f4f6', '#374151'];
+          const [bg, color] = map[role] ?? (isDark ? ['rgba(75,85,99,0.4)', '#9ca3af'] : ['#f3f4f6', '#374151']);
           return `<span style="display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;
-            background:${bg};color:${color};font-size:12px;font-weight:600;line-height:1.4;">${role}</span>`;
+          background:${bg};color:${color};font-size:12px;font-weight:600;line-height:1.4;">${role}</span>`;
         }
       },
       {
@@ -174,8 +190,12 @@ export class UserManagementComponent implements OnInit, OnDestroy {
         cellRenderer: (p: any) => {
           const isActive = p.data?.isActive;
           return isActive
-            ? `<span style="display:inline-block;padding:2px 12px;border-radius:9999px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534;line-height:1.4;">● ${this.langService.t('um.status.active')}</span>`
-            : `<span style="display:inline-block;padding:2px 12px;border-radius:9999px;font-size:12px;font-weight:600;background:#fee2e2;color:#991b1b;line-height:1.4;">● ${this.langService.t('um.status.inactive')}</span>`;
+            ? `<span style="display:inline-block;padding:2px 12px;border-radius:9999px;font-size:12px;font-weight:600;
+              background:${isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7'};
+              color:${isDark ? '#86efac' : '#166534'};line-height:1.4;">● ${this.langService.t('um.status.active')}</span>`
+            : `<span style="display:inline-block;padding:2px 12px;border-radius:9999px;font-size:12px;font-weight:600;
+              background:${isDark ? 'rgba(185,28,28,0.3)' : '#fee2e2'};
+              color:${isDark ? '#fca5a5' : '#991b1b'};line-height:1.4;">● ${this.langService.t('um.status.inactive')}</span>`;
         }
       },
       {
@@ -187,7 +207,7 @@ export class UserManagementComponent implements OnInit, OnDestroy {
           if (!v) return '—';
           const d = new Date(v);
           const locale = this.langService.currentLang === 'mr' ? 'mr-IN'
-                       : this.langService.currentLang === 'hi' ? 'hi-IN' : 'en-GB';
+            : this.langService.currentLang === 'hi' ? 'hi-IN' : 'en-GB';
           return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
         }
       }
@@ -199,16 +219,16 @@ export class UserManagementComponent implements OnInit, OnDestroy {
   private initForms(): void {
     this.employeeUserForm = this.fb.group({
       employeeId: ['', Validators.required],
-      username:   ['', [Validators.required, Validators.minLength(3)]],
-      password:   ['', [Validators.required, Validators.minLength(6)]],
+      username: ['', [Validators.required, Validators.minLength(3)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
     });
     this.seniorUserForm = this.fb.group({
-      role:         ['Tehsildar', Validators.required],
-      firstName:    ['', Validators.required],
-      lastName:     ['', Validators.required],
-      email:        ['', [Validators.required, Validators.email]],
-      username:     ['', [Validators.required, Validators.minLength(3)]],
-      password:     ['', [Validators.required, Validators.minLength(6)]],
+      role: ['Tehsildar', Validators.required],
+      firstName: ['', Validators.required],
+      lastName: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      username: ['', [Validators.required, Validators.minLength(3)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
       departmentId: ['']
     });
     this.resetPasswordForm = this.fb.group({
@@ -238,8 +258,8 @@ export class UserManagementComponent implements OnInit, OnDestroy {
   }
 
   private computeStats(): void {
-    this.stats.total    = this.users.length;
-    this.stats.active   = this.users.filter(u => u.isActive).length;
+    this.stats.total = this.users.length;
+    this.stats.active = this.users.filter(u => u.isActive).length;
     this.stats.inactive = this.users.filter(u => !u.isActive).length;
     this.stats.tehsildar = this.users.filter(u =>
       u.roles?.some(r => r === 'Tehsildar' || r === 'NayabTehsildar')
@@ -308,11 +328,10 @@ export class UserManagementComponent implements OnInit, OnDestroy {
         this.unlinkedEmployees = emps.filter((e: any) => !linkedIds.has(e.id));
         this.cdr.detectChanges();
       },
-      error: () => {}
+      error: () => { }
     });
   }
 
-  // ── Modals ───────────────────────────────────────────────────────
 
   viewUserDetails(user: UserResponseDto): void {
     this.targetUser = user; this.modalMode = 'viewDetails';
@@ -340,7 +359,7 @@ export class UserManagementComponent implements OnInit, OnDestroy {
   private loadActiveDepartments(): void {
     this.departmentService.getActiveDepartments().pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: any) => { this.activeDepartments = res.data ?? []; },
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -469,11 +488,11 @@ export class UserManagementComponent implements OnInit, OnDestroy {
 
   getRoleBadgeStyle(role: string): string {
     const map: Record<string, string> = {
-      Admin:          'background:#dbeafe;color:#1d4ed8',
-      Tehsildar:      'background:#f3e8ff;color:#7c3aed',
+      Admin: 'background:#dbeafe;color:#1d4ed8',
+      Tehsildar: 'background:#f3e8ff;color:#7c3aed',
       NayabTehsildar: 'background:#e0e7ff;color:#4338ca',
-      Employee:       'background:#d1fae5;color:#065f46',
-      HR:             'background:#fef9c3;color:#854d0e'
+      Employee: 'background:#d1fae5;color:#065f46',
+      HR: 'background:#fef9c3;color:#854d0e'
     };
     return map[role] ?? 'background:#f3f4f6;color:#374151';
   }

@@ -24,23 +24,19 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   let authReq = req;
   
   if (token && !isAuthEndpoint) {
-    console.log(`🔑 Adding token to ${req.method} ${req.url}`);
     authReq = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`
       }
     });
   } else if (!token && !isAuthEndpoint) {
-    console.warn(`⚠️  No token for protected route: ${req.method} ${req.url}`);
   }
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401 && !isAuthEndpoint) {
-        console.error('❌ 401 Unauthorized - Token invalid or expired');
         
         if (isBrowser) {
-          // Clear everything
           sessionStorage.clear();
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
@@ -52,12 +48,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             } 
           });
         }
-      } else if (error.status === 0) {
-        console.error('❌ Network Error - API server not reachable');
-      } else {
-        console.error(`❌ HTTP Error ${error.status}:`, error.message);
-      }
-      
+      } 
       return throwError(() => error);
     })
   );

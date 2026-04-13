@@ -34,48 +34,41 @@ import { CommonModule } from '@angular/common';
     </div>
   `,
   styles: [`
-    .action-buttons {
-      display: flex;
-      gap: 4px;
-      justify-content: flex-start;
-      align-items: center;
-      height: 100%;
-      padding: 0 4px;
-    }
-
-    .btn-icon {
-      width: 28px;
-      height: 28px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s;
-      font-size: 14px;
-      flex-shrink: 0;
-      background: transparent;
-    }
-
-    .btn-view         { color: #10b981; }
-    .btn-view:hover   { background: #ecfdf5; }
-
-    .btn-edit         { color: #3b82f6; }
-    .btn-edit:hover   { background: #eff6ff; }
-
-    .btn-toggle       { color: #6366f1; }
-    .btn-toggle:hover { background: #eef2ff; }
-
-    .btn-reassign         { color: #8b5cf6; }
-    .btn-reassign:hover   { background: #ede9fe; }
-
-    .btn-history         { color: #f59e0b; }
-    .btn-history:hover   { background: #fef3c7; }
-
-    .btn-delete       { color: #ef4444; }
-    .btn-delete:hover { background: #fef2f2; }
-  `]
+  .action-buttons {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-start;
+    align-items: center;
+    height: 100%;
+    padding: 0 4px;
+  }
+  .btn-icon {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-size: 14px;
+    flex-shrink: 0;
+    background: transparent;
+  }
+  .btn-view         { color: #10b981; }
+  .btn-view:hover   { background: rgba(16,185,129,0.12); }
+  .btn-edit         { color: #3b82f6; }
+  .btn-edit:hover   { background: rgba(59,130,246,0.12); }
+  .btn-toggle       { color: #6366f1; }
+  .btn-toggle:hover { background: rgba(99,102,241,0.12); }
+  .btn-reassign     { color: #8b5cf6; }
+  .btn-reassign:hover { background: rgba(139,92,246,0.12); }
+  .btn-history      { color: #f59e0b; }
+  .btn-history:hover { background: rgba(245,158,11,0.12); }
+  .btn-delete       { color: #ef4444; }
+  .btn-delete:hover { background: rgba(239,68,68,0.12); }
+`]
 })
 export class ActionCellRendererComponent implements ICellRendererAngularComp {
   params!: ICellRendererParams;

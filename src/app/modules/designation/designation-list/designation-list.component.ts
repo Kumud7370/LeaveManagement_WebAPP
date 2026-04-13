@@ -1,5 +1,5 @@
 
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
@@ -59,6 +59,7 @@ const designationGridTheme = themeQuartz.withParams({
   ],
   templateUrl: './designation-list.component.html',
   styleUrls: ['./designation-list.component.scss'],
+  encapsulation: ViewEncapsulation.None,
 })
 export class DesignationListComponent implements OnInit, OnDestroy {
   @ViewChild(AgGridAngular, { read: ElementRef })
@@ -125,6 +126,18 @@ export class DesignationListComponent implements OnInit, OnDestroy {
       if (this.gridApi) this.gridApi.setGridOption('columnDefs', this.columnDefs);
       this.cdr.detectChanges();
     });
+
+    // Rebuild on theme change so cell colors update
+    const themeObserver = new MutationObserver(() => {
+      this.initializeGrid();
+      if (this.gridApi) {
+        this.gridApi.setGridOption('columnDefs', this.columnDefs);
+        this.gridApi.refreshCells({ force: true });
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme']
+    });
   }
 
   ngOnDestroy(): void {
@@ -181,8 +194,11 @@ export class DesignationListComponent implements OnInit, OnDestroy {
 
   // ─── Grid ─────────────────────────────────────────────────────────────────
   initializeGrid(): void {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
     this.columnDefs = [
       {
+        // Actions column — fix hover backgrounds
         headerName: this.langService.t('designation.col.actions'),
         width: 120, minWidth: 110, maxWidth: 120,
         sortable: false, filter: false, floatingFilter: false,
@@ -196,41 +212,40 @@ export class DesignationListComponent implements OnInit, OnDestroy {
             ? this.langService.t('common.deactivate')
             : this.langService.t('common.activate');
           return `
-            <div style="display:flex;gap:8px;align-items:center;height:100%;padding:0 4px;">
-              <button data-action="edit" title="${this.langService.t('common.edit')}"
-                style="width:28px;height:28px;background:transparent;border:none;cursor:pointer;
-                       display:flex;align-items:center;justify-content:center;border-radius:4px;transition:background 0.15s;">
-                <i class="bi bi-pencil" style="font-size:1rem;color:#3b82f6;pointer-events:none;"></i>
-              </button>
-              <button data-action="toggle" title="${toggleTitle}"
-                style="width:28px;height:28px;background:transparent;border:none;cursor:pointer;
-                       display:flex;align-items:center;justify-content:center;border-radius:4px;transition:background 0.15s;">
-                <i class="bi bi-power" style="font-size:1.1rem;color:${toggleColor};pointer-events:none;"></i>
-              </button>
-              <button data-action="delete" title="${this.langService.t('common.delete')}"
-                style="width:28px;height:28px;background:transparent;border:none;cursor:pointer;
-                       display:flex;align-items:center;justify-content:center;border-radius:4px;transition:background 0.15s;">
-                <i class="bi bi-trash" style="font-size:1rem;color:#ef4444;pointer-events:none;"></i>
-              </button>
-            </div>`;
+          <div style="display:flex;gap:8px;align-items:center;height:100%;padding:0 4px;">
+            <button data-action="edit" title="${this.langService.t('common.edit')}"
+              style="width:28px;height:28px;background:transparent;border:none;cursor:pointer;
+                     display:flex;align-items:center;justify-content:center;border-radius:4px;transition:background 0.15s;"
+              onmouseover="this.style.background='rgba(59,130,246,0.12)'" onmouseout="this.style.background='transparent'">
+              <i class="bi bi-pencil" style="font-size:1rem;color:#3b82f6;pointer-events:none;"></i>
+            </button>
+            <button data-action="toggle" title="${toggleTitle}"
+              style="width:28px;height:28px;background:transparent;border:none;cursor:pointer;
+                     display:flex;align-items:center;justify-content:center;border-radius:4px;transition:background 0.15s;"
+              onmouseover="this.style.background='rgba(34,197,94,0.12)'" onmouseout="this.style.background='transparent'">
+              <i class="bi bi-power" style="font-size:1.1rem;color:${toggleColor};pointer-events:none;"></i>
+            </button>
+            <button data-action="delete" title="${this.langService.t('common.delete')}"
+              style="width:28px;height:28px;background:transparent;border:none;cursor:pointer;
+                     display:flex;align-items:center;justify-content:center;border-radius:4px;transition:background 0.15s;"
+              onmouseover="this.style.background='rgba(239,68,68,0.12)'" onmouseout="this.style.background='transparent'">
+              <i class="bi bi-trash" style="font-size:1rem;color:#ef4444;pointer-events:none;"></i>
+            </button>
+          </div>`;
         },
       },
       {
         headerName: this.langService.t('designation.col.name'),
-        // Show the name appropriate for the current language
         valueGetter: (params: any) => {
           const lang = this.langService.currentLang;
           const d = params.data;
           if (!d) return '';
-          if (lang === 'hi')
-            return d.designationNameHi || d.designationNameEn || d.designationName || '';
-          if (lang === 'en')
-            return d.designationNameEn || d.designationName || '';
-          // Marathi (default)
+          if (lang === 'hi') return d.designationNameHi || d.designationNameEn || d.designationName || '';
+          if (lang === 'en') return d.designationNameEn || d.designationName || '';
           return d.designationNameMr || d.designationName || '';
         },
         flex: 1, minWidth: 180,
-        cellStyle: { fontWeight: '600', color: '#1f2937', fontSize: '13px' },
+        cellStyle: { fontWeight: '600', color: 'inherit', fontSize: '13px' },
       },
       {
         headerName: this.langService.t('designation.col.code'),
@@ -238,27 +253,24 @@ export class DesignationListComponent implements OnInit, OnDestroy {
         width: 140,
         cellRenderer: (params: ICellRendererParams) =>
           params.value
-            ? `<span style="font-family:'Monaco','Courier New',monospace;font-size:0.82rem;font-weight:600;color:#374151;">${params.value}</span>`
-            : '<span style="color:#9ca3af;">—</span>',
+            ? `<span style="font-family:'Monaco','Courier New',monospace;font-size:0.82rem;font-weight:600;color:inherit;">${params.value}</span>`
+            : `<span style="opacity:0.3;">—</span>`,
       },
-     {
+      {
         headerName: this.langService.t('designation.col.dept'),
         valueGetter: (params: any) => {
           const lang = this.langService.currentLang;
           const d = params.data;
           if (!d) return '';
-          if (lang === 'hi')
-            return d.departmentNameHi || d.departmentName || '';
-          if (lang === 'en')
-            return d.departmentNameEn || d.departmentName || '';
-          // Marathi (default)
+          if (lang === 'hi') return d.departmentNameHi || d.departmentName || '';
+          if (lang === 'en') return d.departmentNameEn || d.departmentName || '';
           return d.departmentNameMr || d.departmentName || '';
         },
         width: 170, minWidth: 140,
         cellRenderer: (params: ICellRendererParams) =>
           params.value
-            ? `<span style="color:#374151;font-size:13px;">${params.value}</span>`
-            : '<span style="color:#d1d5db;font-size:13px;">—</span>',
+            ? `<span style="color:inherit;font-size:13px;">${params.value}</span>`
+            : `<span style="opacity:0.3;font-size:13px;">—</span>`,
       },
       {
         headerName: this.langService.t('designation.col.level'),
@@ -269,9 +281,10 @@ export class DesignationListComponent implements OnInit, OnDestroy {
         cellRenderer: (params: ICellRendererParams) =>
           params.value != null
             ? `<span style="display:inline-flex;align-items:center;justify-content:center;
-                            width:2rem;height:2rem;border-radius:50%;font-size:0.8rem;
-                            font-weight:700;background:#dbeafe;color:#1d4ed8;">${params.value}</span>`
-            : '<span style="color:#9ca3af;">—</span>',
+                          width:2rem;height:2rem;border-radius:50%;font-size:0.8rem;font-weight:700;
+                          background:${isDark ? 'rgba(59,130,246,0.3)' : '#dbeafe'};
+                          color:${isDark ? '#93c5fd' : '#1d4ed8'};">${params.value}</span>`
+            : `<span style="opacity:0.3;">—</span>`,
       },
       {
         headerName: this.langService.t('designation.col.employees'),
@@ -283,8 +296,9 @@ export class DesignationListComponent implements OnInit, OnDestroy {
           const count = params.value ?? 0;
           const label = this.langService.t('designation.empCount');
           return `<span style="display:inline-flex;align-items:center;justify-content:center;
-                               padding:0.2rem 0.65rem;border-radius:999px;font-size:0.78rem;
-                               font-weight:600;background:#e0e7ff;color:#4338ca;">${count} ${label}</span>`;
+                             padding:0.2rem 0.65rem;border-radius:999px;font-size:0.78rem;font-weight:600;
+                             background:${isDark ? 'rgba(99,102,241,0.25)' : '#e0e7ff'};
+                             color:${isDark ? '#c4b5fd' : '#4338ca'};">${count} ${label}</span>`;
         },
       },
       {
@@ -293,8 +307,8 @@ export class DesignationListComponent implements OnInit, OnDestroy {
         flex: 1, minWidth: 160,
         cellRenderer: (params: ICellRendererParams) =>
           params.value
-            ? `<span style="color:#6b7280;">${params.value}</span>`
-            : '<span style="color:#d1d5db;">—</span>',
+            ? `<span style="color:inherit;opacity:0.7;">${params.value}</span>`
+            : `<span style="opacity:0.3;">—</span>`,
       },
       {
         headerName: this.langService.t('designation.col.active'),
@@ -303,10 +317,12 @@ export class DesignationListComponent implements OnInit, OnDestroy {
         cellStyle: { display: 'flex', alignItems: 'center', justifyContent: 'center' },
         cellRenderer: (params: ICellRendererParams) =>
           params.value
-            ? `<span style="font-size:13px;font-weight:700;color:#16a34a;">
-                 ${this.langService.t('designation.status.active')}</span>`
-            : `<span style="font-size:13px;font-weight:700;color:#dc2626;">
-                 ${this.langService.t('designation.status.inactive')}</span>`,
+            ? `<span style="display:inline-flex;padding:2px 12px;border-radius:9999px;font-size:12px;font-weight:700;
+              background:${isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7'};
+              color:${isDark ? '#86efac' : '#15803d'};">${this.langService.t('designation.status.active')}</span>`
+            : `<span style="display:inline-flex;padding:2px 12px;border-radius:9999px;font-size:12px;font-weight:700;
+              background:${isDark ? 'rgba(185,28,28,0.3)' : '#fee2e2'};
+              color:${isDark ? '#fca5a5' : '#b91c1c'};">${this.langService.t('designation.status.inactive')}</span>`,
       },
       {
         headerName: this.langService.t('designation.col.createdAt'),
@@ -321,7 +337,7 @@ export class DesignationListComponent implements OnInit, OnDestroy {
             hour: '2-digit', minute: '2-digit',
           });
         },
-        cellStyle: { color: '#6b7280', fontSize: '12px' },
+        cellStyle: { color: isDark ? '#6b7280' : '#6b7280', fontSize: '12px' },
       },
     ];
   }

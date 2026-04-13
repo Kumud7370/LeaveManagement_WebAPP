@@ -14,12 +14,17 @@ export interface Leave {
   employeeName?: string;
   leaveTypeId: string;
   leaveTypeName?: string;
+  leaveTypeNameMr?: string;   
   leaveTypeCode?: string;
   leaveTypeColor?: string;
+  departmentId?: string;
+  departmentName?: string;
+  departmentNameMr?: string;
   startDate: Date;
   endDate: Date;
   totalDays: number;
   reason: string;
+  isPaidLeave?: boolean;
   leaveStatus: LeaveStatus;
   leaveStatusName: string;
   appliedDate: Date;
@@ -98,12 +103,12 @@ export interface ValidateLeaveRequestDto {
   excludeLeaveId?: string;
 }
 
-// Leave Type Models
 export interface LeaveType {
   id: string;
   name: string;
   code: string;
   description: string;
+  isPaidLeave: boolean;
   maxDaysPerYear: number;
   isCarryForward: boolean;
   maxCarryForwardDays: number;
@@ -160,7 +165,6 @@ export interface LeaveTypeFilterDto {
   sortDescending?: boolean;
 }
 
-// Leave Balance Models
 export interface LeaveBalance {
   id: string;
   employeeId: string;

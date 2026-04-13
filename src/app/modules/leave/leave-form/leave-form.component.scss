@@ -27,11 +27,13 @@
 .hl-form-control::placeholder { color: #9ca3af; }
 .hl-form-control:disabled { background: #f9fafb; color: #9ca3af; cursor: not-allowed; }
 textarea.hl-form-control { resize: vertical; min-height: 80px; line-height: 1.5; }
+// Add this INSIDE the [data-theme="dark"] block
 select.hl-form-control {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 10px center;
-  background-size: 11px; padding-right: 32px; cursor: pointer;
-  -webkit-appearance: none; appearance: none;
+  background-color: #1e2535 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 9L1 4h10z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 11px !important;
 }
 
 .hl-employee-readonly {
@@ -170,4 +172,247 @@ select.hl-form-control {
 /* Form wrapper — adds padding when rendered inside the list's modal body */
 .hl-leave-form {
   padding: 24px;
+}
+
+// ── Dark Mode ──────────────────────────────────────────────────────────
+[data-theme="dark"] {
+  .hl-form-section {
+    border-bottom-color: #2e3347;
+  }
+
+  .hl-section-title {
+    color: #f1f5f9;
+  }
+
+  .hl-form-group label {
+    color: #cbd5e1;
+  }
+
+  .hl-form-control {
+    background: #1e2535;
+    color: #f1f5f9;
+    border-color: #374151;
+
+    &:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    &::placeholder { color: #4b5563; }
+
+    &:disabled {
+      background: #16213e;
+      color: #4b5563;
+    }
+  }
+
+  select.hl-form-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-color: #1e2535;
+
+    option {
+      background: #1e2535;
+      color: #f1f5f9;
+    }
+  }
+
+  .hl-employee-readonly {
+    background: #16213e;
+    color: #cbd5e1;
+    border-color: #374151;
+  }
+
+  .hl-emp-code {
+    background: #2a2d3e;
+    color: #9ca3af;
+  }
+
+  .hl-emp-name {
+    color: #f1f5f9;
+  }
+
+  .hl-form-hint {
+    color: #6b7280;
+  }
+
+  .hl-days-unit {
+    color: #6b7280;
+  }
+
+  // Balance states
+  .hl-balance-loading {
+    background: #16213e;
+    border-color: #2e3347;
+    color: #9ca3af;
+  }
+
+  .hl-balance-info {
+    background: #1e3a5f;
+    border-color: #1d4ed8;
+    color: #93c5fd;
+
+    strong { color: #bfdbfe; }
+    .hl-balance-warn { color: #fcd34d; }
+  }
+
+  .hl-balance-warning {
+    background: #2d1a0a;
+    border-color: #92400e;
+
+    div { color: #fcd34d; }
+    strong { color: #fde68a; }
+    i { color: #f97316; }
+  }
+
+  // Textarea
+  .hl-char-count { color: #4b5563; }
+
+  // Emergency toggle
+  .hl-toggle-card {
+    background: #16213e;
+    border-color: #2e3347;
+
+    &:hover { background: #1a2535; border-color: #3b82f6; }
+  }
+
+  .hl-toggle-active {
+    background: #1e3a5f !important;
+    border-color: #3b82f6 !important;
+  }
+
+  .hl-check-label { color: #cbd5e1; }
+
+  // Form error
+  .hl-form-alert {
+    background: #2d0f0f;
+    border-color: #7f1d1d;
+    color: #fca5a5;
+  }
+
+  // Modal footer
+  .hl-modal-footer {
+    border-top-color: #2e3347;
+  }
+
+  // Buttons
+  .hl-btn-secondary {
+    background: #1e2535;
+    color: #cbd5e1;
+    border-color: #374151;
+
+    &:hover:not(:disabled) {
+      background: #252838;
+    }
+  }
+
+  // Loading state
+  .hl-form-loading {
+    color: #9ca3af;
+  }
+
+  .hl-loading-spinner {
+    border-color: #2e3347;
+    border-top-color: #3b82f6;
+  }
+
+  .hl-mini-spinner {
+    border-color: #2e3347;
+    border-top-color: #3b82f6;
+  }
+}
+
+// ── Dark Mode ─────────────────────────────────────────────────────────
+[data-theme="dark"] {
+
+  .form-container { background: #131b2e; }
+
+  .form-header {
+    .form-title { color: #f1f5f9; i { color: #818cf8; } }
+    .form-subtitle { color: #9ca3af; }
+
+    .btn-back {
+      background: #1e2535 !important;
+      color: #cbd5e1 !important;
+      border-color: #374151 !important;
+      &:hover { border-color: #818cf8 !important; color: #a5b4fc !important; }
+    }
+  }
+
+  .loading-state {
+    background: #1e2535;
+    p { color: #9ca3af; }
+    .spinner { border-color: #2e3347; border-top-color: #667eea; }
+  }
+
+  .form-card {
+    background: #1e2535 !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+  }
+
+  .section-title {
+    color: #f1f5f9;
+    border-bottom-color: #2e3347;
+    i { color: #818cf8; }
+  }
+
+  .form-group {
+    label { color: #cbd5e1; }
+
+    .form-control {
+      background: #16213e !important;
+      color: #f1f5f9 !important;
+      border-color: #374151 !important;
+
+      &:focus {
+        border-color: #667eea !important;
+        background: #1a2540 !important;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.15) !important;
+      }
+
+      &::placeholder { color: #4b5563 !important; }
+
+      &.is-invalid {
+        border-color: #7f1d1d !important;
+        background: #2d0f0f !important;
+      }
+
+      &:disabled { background: #1a1d27 !important; color: #4b5563 !important; }
+    }
+
+    textarea.form-control { background: #16213e !important; }
+
+    .form-hint    { color: #4b5563 !important; }
+    .error-message { color: #fca5a5 !important; }
+
+    .lang-tag {
+      background: #1e3a5f;
+      color: #93c5fd;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+    }
+  }
+
+  // Toggle
+  .toggle-slider { background: #374151; }
+  .toggle-switch input:checked + .toggle-slider { background: #818cf8; }
+  .toggle-label { color: #cbd5e1; }
+
+  // Form actions
+  .form-actions {
+    background: #1e2535 !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #5a6fd6 0%, #6a3fa0 100%) !important;
+    &:disabled { opacity: 0.5; }
+  }
+
+  .btn-secondary {
+    background: #1e2535 !important;
+    color: #9ca3af !important;
+    border-color: #374151 !important;
+    &:hover:not(:disabled) { background: #252838 !important; border-color: #4b5563 !important; }
+  }
 }

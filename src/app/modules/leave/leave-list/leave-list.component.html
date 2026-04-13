@@ -25,7 +25,7 @@
     <div class="ll-stat ll-stat-red" [class.ll-stat-loading]="statsLoading">
       <p class="ll-stat-label">{{ langService.t('leave.stats.rejected') }}</p>
       <p class="ll-stat-value">
-        <ng-container *ngIf="!statsLoading; else sk">{{  0 }}</ng-container>
+        <ng-container *ngIf="!statsLoading; else sk">{{ statistics['Rejected'] ?? 0 }}</ng-container>
       </p>
     </div>
   </div>
@@ -33,11 +33,10 @@
 
   <!-- ── Toolbar ────────────────────────────────────────────────────── -->
   <div class="ll-toolbar">
-    <input type="text" class="ll-search"
-      [placeholder]="langService.t('leave.search')"
-      [(ngModel)]="searchTerm"
+    <input type="text" class="ll-search" [placeholder]="langService.t('leave.search')" [(ngModel)]="searchTerm"
       (input)="onSearch()" />
-    <div class="ll-toolbar-btns">
+
+    <div class="ll-toolbar-btns" (click)="$event.stopPropagation()">
       <button class="ll-btn ll-btn-clear" (click)="clearFilters()">
         {{ langService.t('common.clear') }}
       </button>
@@ -47,10 +46,42 @@
       <button class="ll-btn ll-btn-export" (click)="exportToExcel()">
         <i class="bi bi-download"></i> {{ langService.t('common.export') }}
       </button>
+
+      <!-- ── Bulk Sanction Order dropdown (privileged roles) ── -->
+      <div class="ll-bulk-wrapper" *ngIf="isAdmin || isNayab || isTehsildar || isHR">
+        <button class="ll-btn ll-btn-bulk-print" [disabled]="leaves.length === 0"
+          (click)="showBulkMenu = !showBulkMenu; $event.stopPropagation()">
+          <i class="bi bi-printer-fill"></i>
+          {{ langService.t('leave.bulkPrintBtn') }}
+          <i class="bi bi-chevron-down" style="font-size:10px;margin-left:2px;"></i>
+        </button>
+        <div class="ll-bulk-menu" *ngIf="showBulkMenu" (click)="$event.stopPropagation()">
+          <button class="ll-bulk-item" (click)="openBulkModal('print')">
+            <i class="bi bi-printer"></i>
+            <div>
+              <div style="font-weight:600;">{{ langService.t('leave.bulk.printTitle') }}</div>
+              <div style="font-size:11px;color:#9ca3af;">{{ langService.t('leave.bulk.printSubtitle') }}</div>
+            </div>
+          </button>
+          <button class="ll-bulk-item" (click)="openBulkModal('download')">
+            <i class="bi bi-file-earmark-arrow-down"></i>
+            <div>
+              <div style="font-weight:600;">{{ langService.t('leave.bulk.downloadTitle') }}</div>
+              <div style="font-size:11px;color:#9ca3af;">{{ langService.t('leave.bulk.downloadSubtitle') }}</div>
+            </div>
+          </button>
+          <button class="ll-bulk-item" (click)="openHolidayEditor()">
+            <i class="bi bi-calendar-check"></i>
+            <div>
+              <div style="font-weight:600;">{{ langService.t('leave.bulk.holidayTitle') }}</div>
+              <div style="font-size:11px;color:#9ca3af;">{{ langService.t('leave.bulk.holidaySubtitle') }}</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
       <div class="ll-toolbar-divider"></div>
-      <button class="ll-btn ll-btn-add"
-        *ngIf="isAdmin || (!isNayab && !isTehsildar)"
-        (click)="createLeave()">
+      <button class="ll-btn ll-btn-add" *ngIf="isAdmin || (!isNayab && !isTehsildar)" (click)="createLeave()">
         <i class="bi bi-plus-lg"></i> {{ langService.t('leave.applyBtn') }}
       </button>
     </div>
@@ -121,17 +152,10 @@
         <i class="bi bi-plus-circle"></i> {{ langService.t('leave.applyBtn') }}
       </button>
     </div>
-
-    <ag-grid-angular
-      *ngIf="!loading && !error && leaves.length > 0"
-      style="width: 100%;"
-      [theme]="gridTheme"
-      [rowData]="leaves"
-      [columnDefs]="columnDefs"
-      [defaultColDef]="defaultColDef"
-      (gridReady)="onGridReady($event)"
-      [rowHeight]="52" [headerHeight]="44" [floatingFiltersHeight]="36"
-      [domLayout]="'autoHeight'" [context]="context" [suppressPaginationPanel]="true">
+    <ag-grid-angular *ngIf="!loading && !error && leaves.length > 0" style="width: 100%;" [theme]="gridTheme"
+      [rowData]="leaves" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" (gridReady)="onGridReady($event)"
+      [rowHeight]="52" [headerHeight]="44" [floatingFiltersHeight]="36" [domLayout]="'autoHeight'" [context]="context"
+      [suppressPaginationPanel]="true">
     </ag-grid-angular>
 
     <!-- Pagination -->
@@ -155,9 +179,10 @@
         <div class="ll-pag-btns">
           <button class="ll-pgbtn" [disabled]="currentPage === 1" (click)="onPageChange(1)">«</button>
           <button class="ll-pgbtn" [disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">‹</button>
-          <button *ngFor="let page of pages" class="ll-pgbtn"
-            [class.active]="page === currentPage" (click)="onPageChange(page)">{{ page }}</button>
-          <button class="ll-pgbtn" [disabled]="currentPage === totalPages" (click)="onPageChange(currentPage + 1)">›</button>
+          <button *ngFor="let page of pages" class="ll-pgbtn" [class.active]="page === currentPage"
+            (click)="onPageChange(page)">{{ page }}</button>
+          <button class="ll-pgbtn" [disabled]="currentPage === totalPages"
+            (click)="onPageChange(currentPage + 1)">›</button>
           <button class="ll-pgbtn" [disabled]="currentPage === totalPages" (click)="onPageChange(totalPages)">»</button>
         </div>
       </div>
@@ -165,6 +190,108 @@
 
   </div>
 
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- ── Date Range Modal for Bulk Sanction Order ───────────────────── -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="ll-overlay" *ngIf="showDateRangeModal" (click)="closeDateRangeModal()">
+  <div class="ll-modal ll-modal-daterange" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="ll-modal-head ll-modal-head-marathi">
+      <div class="ll-modal-head-icon">
+        <i class="bi" [ngClass]="bulkAction === 'print' ? 'bi-printer-fill' : 'bi-file-earmark-arrow-down'"></i>
+      </div>
+      <div>
+        <h2 class="ll-modal-title">
+          {{ bulkAction === 'print' ? 'सामूहिक मुद्रण' : 'सामूहिक डाउनलोड' }}
+        </h2>
+        <p class="ll-modal-subtitle">रजा मंजुरी आदेशासाठी कालावधी निवडा</p>
+      </div>
+      <button class="ll-modal-close" (click)="closeDateRangeModal()" type="button">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="ll-modal-body ll-dr-body">
+
+      <!-- Info banner -->
+      <div class="ll-dr-info">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>
+          निवडलेल्या कालावधीत ज्या कर्मचाऱ्यांची रजा <strong>सुरू झाली</strong>
+          त्यांचाच समावेश होईल.
+          सध्या <strong>{{ totalCount }}</strong> रेकॉर्ड उपलब्ध आहेत.
+        </span>
+      </div>
+
+      <!-- Date inputs -->
+      <div class="ll-dr-fields">
+        <div class="ll-dr-field">
+          <label class="ll-dr-label">
+            <i class="bi bi-calendar3"></i>
+            पासून (From)
+            <span class="ll-dr-required">*</span>
+          </label>
+          <input type="date" class="ll-dr-input" [(ngModel)]="bulkDateFrom" [max]="bulkDateTo || ''"
+            (change)="bulkDateError = ''" />
+        </div>
+
+        <div class="ll-dr-arrow">
+          <i class="bi bi-arrow-right"></i>
+        </div>
+
+        <div class="ll-dr-field">
+          <label class="ll-dr-label">
+            <i class="bi bi-calendar3"></i>
+            पर्यंत (To)
+            <span class="ll-dr-required">*</span>
+          </label>
+          <input type="date" class="ll-dr-input" [(ngModel)]="bulkDateTo" [min]="bulkDateFrom || ''"
+            (change)="bulkDateError = ''" />
+        </div>
+      </div>
+
+      <!-- Quick presets -->
+      <div class="ll-dr-presets">
+        <span class="ll-dr-preset-label">जलद निवड:</span>
+        <button class="ll-dr-preset" type="button" (click)="setPreset('thisMonth')">
+          हा महिना
+        </button>
+        <button class="ll-dr-preset" type="button" (click)="setPreset('lastMonth')">
+          मागील महिना
+        </button>
+        <button class="ll-dr-preset" type="button" (click)="setPreset('thisYear')">
+          हे वर्ष
+        </button>
+        <button class="ll-dr-preset" type="button" (click)="setPreset('lastQuarter')">
+          मागील तिमाही
+        </button>
+      </div>
+
+      <!-- Validation error -->
+      <div class="ll-dr-error" *ngIf="bulkDateError">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        {{ bulkDateError }}
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="ll-modal-footer">
+      <button class="ll-btn ll-btn-clear" type="button" (click)="closeDateRangeModal()">
+        <i class="bi bi-x"></i> रद्द करा
+      </button>
+      <button class="ll-btn" [class.ll-btn-bulk-print]="bulkAction === 'print'"
+        [class.ll-btn-export]="bulkAction === 'download'" type="button" (click)="confirmBulkAction()">
+        <i class="bi" [ngClass]="bulkAction === 'print' ? 'bi-printer' : 'bi-download'"></i>
+        {{ bulkAction === 'print' ? 'मुद्रण करा' : 'डाउनलोड करा' }}
+      </button>
+    </div>
+
+  </div>
 </div>
 
 <!-- ── Form Modal ─────────────────────────────────────────────────── -->
@@ -196,6 +323,65 @@
     </div>
     <div class="ll-modal-body">
       <app-leave-details [leaveId]="selectedLeaveId" (leaveUpdated)="onLeaveUpdated()"></app-leave-details>
+    </div>
+  </div>
+</div>
+
+<!-- ── Holiday Editor Modal ────────────────────────────────────────── -->
+<div class="ll-overlay" *ngIf="showHolidayEditor" (click)="closeHolidayEditor()">
+  <div class="ll-modal" style="max-width:520px;" (click)="$event.stopPropagation()">
+
+    <div class="ll-modal-head ll-modal-head-marathi">
+      <div class="ll-modal-head-icon">
+        <i class="bi bi-calendar-check-fill"></i>
+      </div>
+      <div>
+        <h2 class="ll-modal-title">शासकीय सुट्ट्या</h2>
+        <p class="ll-modal-subtitle">रजेस जोडून सुट्टी मोजण्यासाठी वापरल्या जाणाऱ्या तारखा</p>
+      </div>
+      <button class="ll-modal-close" (click)="closeHolidayEditor()" type="button">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="ll-modal-body" style="padding:20px;">
+
+      <!-- Add new holiday -->
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <input type="date" class="ll-dr-input" [(ngModel)]="newHolidayDate" style="flex:1;" />
+        <button class="ll-btn ll-btn-add" type="button" [disabled]="!newHolidayDate" (click)="addHolidayToEditor()">
+          <i class="bi bi-plus-lg"></i> जोडा
+        </button>
+      </div>
+
+      <!-- Holiday list -->
+      <div style="max-height:340px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:8px;">
+        <div *ngIf="holidayEditorList.length === 0"
+          style="padding:24px;text-align:center;color:#9ca3af;font-size:13px;">
+          कोणत्याही सुट्ट्या नाहीत
+        </div>
+        <div *ngFor="let date of holidayEditorList" style="display:flex;align-items:center;justify-content:space-between;
+                 padding:10px 14px;border-bottom:1px solid #f3f4f6;font-size:13px;">
+          <span style="font-weight:600;color:#374151;">{{ date }}</span>
+          <button type="button" (click)="removeHolidayFromEditor(date)" style="background:none;border:none;color:#dc2626;cursor:pointer;
+                   padding:4px 8px;border-radius:4px;font-size:13px;" title="काढा">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:#6b7280;margin-top:10px;">
+        एकूण {{ holidayEditorList.length }} सुट्ट्या · शनिवार व रविवार आपोआप धरले जातात
+      </div>
+    </div>
+
+    <div class="ll-modal-footer">
+      <button class="ll-btn ll-btn-clear" type="button" (click)="closeHolidayEditor()">
+        <i class="bi bi-x"></i> रद्द करा
+      </button>
+      <button class="ll-btn ll-btn-add" type="button" (click)="saveHolidays()">
+        <i class="bi bi-check-lg"></i> जतन करा
+      </button>
     </div>
   </div>
 </div>

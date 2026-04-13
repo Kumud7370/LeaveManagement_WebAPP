@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DepartmentService } from '../../../core/services/api/department.api';
@@ -11,7 +11,8 @@ import Swal from 'sweetalert2';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './department-form.component.html',
-  styleUrls: ['./department-form.component.scss']
+  styleUrls: ['./department-form.component.scss'], 
+  encapsulation: ViewEncapsulation.None
 })
 export class DepartmentFormComponent implements OnInit {
   @Input() isModal      = false;
