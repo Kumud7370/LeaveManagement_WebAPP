@@ -29,25 +29,25 @@ import { LanguageService } from '../../core/services/api/language.api';
       </button>
     </div>
   `,
-  styles: [`
-    .action-buttons {
-      display: flex; align-items: center; justify-content: flex-start;
-      gap: 4px; height: 100%; padding: 0 4px;
-    }
-    .btn-icon {
-      width: 28px; height: 28px; border: none; background: transparent;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      font-size: 15px; transition: background 0.15s; padding: 0; border-radius: 4px;
-    }
-    .btn-edit   { color: #3b82f6; }
-    .btn-edit:hover   { background: #eff6ff; }
-    .btn-adjust { color: #10b981; }
-    .btn-adjust:hover { background: #ecfdf5; }
-    .btn-recalc { color: #0284c7; }
-    .btn-recalc:hover { background: #e0f2fe; }
-    .btn-delete { color: #ef4444; }
-    .btn-delete:hover { background: #fef2f2; }
-  `]
+styles: [`
+  .action-buttons {
+    display: flex; align-items: center; justify-content: flex-start;
+    gap: 4px; height: 100%; padding: 0 4px;
+  }
+  .btn-icon {
+    width: 28px; height: 28px; border: none; background: transparent;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; transition: background 0.15s; padding: 0; border-radius: 4px;
+  }
+  .btn-edit:hover   { background: rgba(59,130,246,0.12); }
+  .btn-adjust:hover { background: rgba(16,185,129,0.12); }
+  .btn-recalc:hover { background: rgba(2,132,199,0.12); }
+  .btn-delete:hover { background: rgba(239,68,68,0.12); }
+  .btn-edit   { color: #3b82f6; }
+  .btn-adjust { color: #10b981; }
+  .btn-recalc { color: #0284c7; }
+  .btn-delete { color: #ef4444; }
+`]
 })
 export class LeaveBalanceActionCellRendererComponent implements ICellRendererAngularComp {
   private params!: ICellRendererParams;

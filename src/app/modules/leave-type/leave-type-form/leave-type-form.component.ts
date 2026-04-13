@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewEncapsulation } fro
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { LeaveTypeService } from '../../../core/services/api/leave-type.api';
-import { LanguageService }  from '../../../core/services/api/language.api';
+import { LanguageService } from '../../../core/services/api/language.api';
 import { LeaveType, CreateLeaveTypeDto, UpdateLeaveTypeDto } from '../../../core/Models/leave-type.model';
 
 @Component({
@@ -14,22 +14,22 @@ import { LeaveType, CreateLeaveTypeDto, UpdateLeaveTypeDto } from '../../../core
   encapsulation: ViewEncapsulation.None
 })
 export class LeaveTypeFormComponent implements OnInit {
-  @Input() isModal      = false;
-  @Input() isEditMode   = false;
+  @Input() isModal = false;
+  @Input() isEditMode = false;
   @Input() leaveTypeId: string | null = null;
   @Output() formSubmitted = new EventEmitter<void>();
   @Output() formCancelled = new EventEmitter<void>();
 
-  leaveTypeForm!:   FormGroup;
-  submitting        = false;
-  loadingLeaveType  = false;
-  formError:        string | null = null;
+  leaveTypeForm!: FormGroup;
+  submitting = false;
+  loadingLeaveType = false;
+  formError: string | null = null;
 
   constructor(
-    private fb:               FormBuilder,
+    private fb: FormBuilder,
     private leaveTypeService: LeaveTypeService,
-    public  langService:      LanguageService
-  ) {}
+    public langService: LanguageService
+  ) { }
 
   ngOnInit(): void {
     this.buildForm();
@@ -40,19 +40,21 @@ export class LeaveTypeFormComponent implements OnInit {
 
   buildForm(): void {
     this.leaveTypeForm = this.fb.group({
-      name:                ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      code:                ['', [Validators.required, Validators.minLength(2), Validators.maxLength(10), Validators.pattern(/^[A-Z]+$/)]],
-      description:         ['', Validators.maxLength(500)],
-      maxDaysPerYear:      [1,  [Validators.required, Validators.min(1), Validators.max(365)]],
-      isCarryForward:      [false],
-      maxCarryForwardDays: [0,  [Validators.min(0)]],
-      requiresApproval:    [true],
-      requiresDocument:    [false],
-      minimumNoticeDays:   [0,  [Validators.min(0)]],
-      colorPicker:         ['#3b82f6'],
-      colorHex:            ['#3b82f6'],
-      isActive:            [true],
-      displayOrder:        [0,  [Validators.min(0)]]
+      name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      nameMr: [''],
+      code: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(10), Validators.pattern(/^[A-Z0-9]+$/)]],
+      isPaidLeave: [true],
+      description: ['', Validators.maxLength(500)],
+      maxDaysPerYear: [1, [Validators.required, Validators.min(1), Validators.max(365)]],
+      isCarryForward: [false],
+      maxCarryForwardDays: [0, [Validators.min(0)]],
+      requiresApproval: [true],
+      requiresDocument: [false],
+      minimumNoticeDays: [0, [Validators.min(0)]],
+      colorPicker: ['#3b82f6'],
+      colorHex: ['#3b82f6'],
+      isActive: [true],
+      displayOrder: [0, [Validators.min(0)]]
     });
   }
 
@@ -63,19 +65,21 @@ export class LeaveTypeFormComponent implements OnInit {
         if (r.success) {
           const lt: LeaveType = r.data;
           this.leaveTypeForm.patchValue({
-            name:                lt.name,
-            code:                lt.code,
-            description:         lt.description        ?? '',
-            maxDaysPerYear:      lt.maxDaysPerYear      ?? 1,
-            isCarryForward:      lt.isCarryForward      ?? false,
+            name: lt.name,
+            code: lt.code,
+            nameMr: lt.nameMr ?? '',
+            description: lt.description ?? '',
+            isPaidLeave: lt.isPaidLeave ?? true,
+            maxDaysPerYear: lt.maxDaysPerYear ?? 1,
+            isCarryForward: lt.isCarryForward ?? false,
             maxCarryForwardDays: lt.maxCarryForwardDays ?? 0,
-            requiresApproval:    lt.requiresApproval    ?? true,
-            requiresDocument:    lt.requiresDocument    ?? false,
-            minimumNoticeDays:   lt.minimumNoticeDays   ?? 0,
-            colorPicker:         lt.color               || '#3b82f6',
-            colorHex:            lt.color               || '#3b82f6',
-            isActive:            lt.isActive            ?? true,
-            displayOrder:        lt.displayOrder        ?? 0
+            requiresApproval: lt.requiresApproval ?? true,
+            requiresDocument: lt.requiresDocument ?? false,
+            minimumNoticeDays: lt.minimumNoticeDays ?? 0,
+            colorPicker: lt.color || '#3b82f6',
+            colorHex: lt.color || '#3b82f6',
+            isActive: lt.isActive ?? true,
+            displayOrder: lt.displayOrder ?? 0
           });
         }
         this.loadingLeaveType = false;
@@ -97,11 +101,11 @@ export class LeaveTypeFormComponent implements OnInit {
   }
 
   onCodeInput(e: Event): void {
-    const input = e.target as HTMLInputElement;
-    const upper = input.value.toUpperCase().replace(/[^A-Z]/g, '');
-    this.leaveTypeForm.get('code')?.setValue(upper, { emitEvent: false });
-    input.value = upper;
-  }
+  const input = e.target as HTMLInputElement;
+  const upper = input.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); // ← allow numbers
+  this.leaveTypeForm.get('code')?.setValue(upper, { emitEvent: false });
+  input.value = upper;
+}
 
   onCarryForwardChange(): void {
     if (!this.leaveTypeForm.get('isCarryForward')?.value) {
@@ -112,24 +116,26 @@ export class LeaveTypeFormComponent implements OnInit {
   onSubmit(): void {
     if (this.leaveTypeForm.invalid) { this.markAllTouched(); return; }
     this.submitting = true;
-    this.formError  = null;
-    const v              = this.leaveTypeForm.value;
-    const t              = (k: string) => this.langService.t(k);
+    this.formError = null;
+    const v = this.leaveTypeForm.value;
+    const t = (k: string) => this.langService.t(k);
     const isCarryForward = v.isCarryForward as boolean;
 
     const basePayload = {
-      name:                (v.name as string).trim(),
-      code:                (v.code as string).trim().toUpperCase(),
-      description:         (v.description as string) ?? '',
-      maxDaysPerYear:      Number(v.maxDaysPerYear) || 1,
-      isCarryForward:      isCarryForward,
+      name: (v.name as string).trim(),
+      nameMr: (v.nameMr as string)?.trim() || null,
+      code: (v.code as string).trim().toUpperCase(),
+      description: (v.description as string) ?? '',
+      isPaidLeave: v.isPaidLeave as boolean,
+      maxDaysPerYear: Number(v.maxDaysPerYear) || 1,
+      isCarryForward: isCarryForward,
       maxCarryForwardDays: isCarryForward ? (Number(v.maxCarryForwardDays) || 0) : 0,
-      requiresApproval:    v.requiresApproval as boolean,
-      requiresDocument:    v.requiresDocument as boolean,
-      minimumNoticeDays:   Number(v.minimumNoticeDays) || 0,
-      color:               (v.colorPicker as string) || '#3b82f6',
-      isActive:            v.isActive as boolean,
-      displayOrder:        Number(v.displayOrder) || 0
+      requiresApproval: v.requiresApproval as boolean,
+      requiresDocument: v.requiresDocument as boolean,
+      minimumNoticeDays: Number(v.minimumNoticeDays) || 0,
+      color: (v.colorPicker as string) || '#3b82f6',
+      isActive: v.isActive as boolean,
+      displayOrder: Number(v.displayOrder) || 0
     };
 
     if (this.isEditMode && this.leaveTypeId) {
@@ -166,12 +172,12 @@ export class LeaveTypeFormComponent implements OnInit {
     const c = this.leaveTypeForm.get(field);
     if (!c?.errors) return '';
     const t = (k: string) => this.langService.t(k);
-    if (c.errors['required'])  return t('common.fieldRequired');
+    if (c.errors['required']) return t('common.fieldRequired');
     if (c.errors['minlength']) return `${t('common.minLength')} ${c.errors['minlength'].requiredLength}.`;
     if (c.errors['maxlength']) return `${t('common.maxLength')} ${c.errors['maxlength'].requiredLength}.`;
-    if (c.errors['min'])       return `${t('common.minValue')} ${c.errors['min'].min}.`;
-    if (c.errors['max'])       return `${t('common.maxValue')} ${c.errors['max'].max}.`;
-    if (c.errors['pattern'])   return t('lt.form.error.pattern');
+    if (c.errors['min']) return `${t('common.minValue')} ${c.errors['min'].min}.`;
+    if (c.errors['max']) return `${t('common.maxValue')} ${c.errors['max'].max}.`;
+    if (c.errors['pattern']) return t('lt.form.error.pattern');
     return '';
   }
 
@@ -188,7 +194,7 @@ export class LeaveTypeFormComponent implements OnInit {
       if (messages.length) return messages.join(' | ');
     }
     if (body.message) return body.message;
-    if (body.title)   return body.title;
+    if (body.title) return body.title;
     return this.langService.t('lt.msg.checkFields');
   }
 }

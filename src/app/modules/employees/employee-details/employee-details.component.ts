@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -12,7 +12,8 @@ import { EmployeeResponseDto, EmployeeStatus, EmploymentType, Gender } from '../
   standalone: true,
   imports: [CommonModule],
   templateUrl: './employee-details.component.html',
-  styleUrls: ['./employee-details.component.scss']
+  styleUrls: ['./employee-details.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
 export class EmployeeDetailsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();

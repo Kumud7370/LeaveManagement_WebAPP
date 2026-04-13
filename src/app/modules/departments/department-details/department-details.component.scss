@@ -721,3 +721,143 @@
     }
   }
 }
+
+// ── Dark Mode ─────────────────────────────────────────────────────────
+[data-theme="dark"] {
+
+  .department-details-container {
+
+    // Loading / Error states
+    .loading-state {
+      p { color: #6b7280; }
+      .spinner { border-color: #2e3347; border-top-color: #3b82f6; }
+    }
+    .error-state {
+      i { color: #fca5a5; }
+      p { color: #9ca3af; }
+    }
+
+    // Header
+    .details-header {
+      .btn-back { color: #9ca3af; &:hover { color: #60a5fa; } }
+
+      .header-main .title-section {
+        .department-title { color: #f1f5f9; }
+
+        .department-code {
+          background: #263044 !important;
+          color: #e5e7eb !important;
+        }
+
+        .status-badge {
+          &.active   { background: #052e16 !important; color: #86efac !important; }
+          &.inactive { background: #2d0f0f !important; color: #fca5a5 !important; }
+        }
+      }
+
+      .department-description { color: #9ca3af; }
+    }
+
+    // Buttons
+    .btn {
+      &.btn-outline {
+        background: #1e2535 !important;
+        color: #cbd5e1 !important;
+        border-color: #374151 !important;
+        &:hover { border-color: #3b82f6 !important; color: #60a5fa !important; }
+      }
+      &.btn-danger {
+        background: #1e2535 !important;
+        color: #fca5a5 !important;
+        border-color: #7f1d1d !important;
+        &:hover { background: #7f1d1d !important; color: #fff !important; }
+      }
+      &.btn-text {
+        color: #60a5fa !important;
+        &:hover { background: #1e3a5f !important; }
+      }
+    }
+
+    // Stat cards
+    .stats-grid .stat-card {
+      background: #1e2535 !important;
+      border-color: #2e3347 !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      .stat-icon   { color: #60a5fa; }
+      .stat-value  { color: #f1f5f9; }
+      .stat-label  { color: #6b7280; }
+    }
+
+    // Tabs
+    .tabs-container {
+      background: #1e2535 !important;
+      border-color: #2e3347 !important;
+
+      .tabs-header {
+        background: #16213e !important;
+        border-bottom-color: #2e3347 !important;
+
+        .tab-button {
+          color: #6b7280;
+          &:hover { background: #252838 !important; color: #cbd5e1 !important; }
+          &.active { color: #60a5fa !important; background: #1e2535 !important; border-bottom-color: #3b82f6 !important; }
+
+          .badge { background: #263044 !important; color: #9ca3af !important; }
+          &.active .badge { background: #1e3a5f !important; color: #93c5fd !important; }
+        }
+      }
+    }
+
+    // Overview tab — info grid
+    .info-grid .info-item {
+      label  { color: #6b7280 !important; }
+      .value { color: #e5e7eb !important; }
+    }
+
+    // Employees tab
+    .employees-list .employee-card {
+      background: #16213e !important;
+      border-color: #2e3347 !important;
+      &:hover { border-color: #3b82f6 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+      .employee-name        { color: #f1f5f9 !important; }
+      .employee-code        { color: #6b7280 !important; }
+      .employee-designation { color: #60a5fa !important; }
+      .employee-email       { color: #4b5563 !important; }
+    }
+
+    // Children tab
+    .children-list .child-card {
+      background: #16213e !important;
+      border-color: #2e3347 !important;
+      &:hover { border-color: #3b82f6 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+      .child-header .child-title {
+        h3 { color: #f1f5f9 !important; }
+        .child-code { background: #263044 !important; color: #9ca3af !important; }
+      }
+
+      .child-description { color: #9ca3af !important; }
+      .child-stats .stat { color: #6b7280 !important; i { color: #4b5563 !important; } }
+
+      .status-badge {
+        &.active   { background: #052e16 !important; color: #86efac !important; }
+        &.inactive { background: #2d0f0f !important; color: #fca5a5 !important; }
+      }
+    }
+
+    // Audit tab
+    .audit-info .audit-item {
+      border-bottom-color: #2e3347 !important;
+      label  { color: #6b7280 !important; }
+      .value { color: #e5e7eb !important; }
+    }
+
+    // Empty state
+    .empty-state {
+      i  { color: #374151 !important; }
+      h3 { color: #e5e7eb !important; }
+      p  { color: #6b7280 !important; }
+    }
+  }
+}

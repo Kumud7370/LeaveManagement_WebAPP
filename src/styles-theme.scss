@@ -87,17 +87,18 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-// Cards / panels
 .card,
 .mat-card,
-[class*="card"] {
+[class*="card"]:not([class*="ag-"]) {
   background-color: var(--bg-card) !important;
   color: var(--text-primary) !important;
   border-color: var(--border-color) !important;
 }
 
 // Inputs, selects, textareas
-input, select, textarea,
+input:not([class*="ag-"]),
+select:not([class*="ag-"]),
+textarea:not([class*="ag-"]),
 .form-control,
 .mat-input-element,
 .mat-select {
@@ -112,21 +113,21 @@ input, select, textarea,
   }
 }
 
-// Tables
-table, .mat-table {
+table:not(.ag-root-wrapper *), .mat-table {
   background-color: var(--bg-card) !important;
   color: var(--text-primary) !important;
 }
-th, .mat-header-cell {
+th:not(.ag-root-wrapper *), .mat-header-cell {
   background-color: var(--table-header-bg) !important;
   color: var(--text-secondary) !important;
   border-bottom-color: var(--table-border) !important;
 }
-td, .mat-cell {
+td:not(.ag-root-wrapper *), .mat-cell {
   color: var(--text-primary) !important;
   border-bottom-color: var(--table-border) !important;
 }
-tr:hover td, .mat-row:hover {
+tr:not(.ag-root-wrapper *):hover td:not(.ag-root-wrapper *),
+.mat-row:hover {
   background-color: var(--table-row-hover) !important;
 }
 

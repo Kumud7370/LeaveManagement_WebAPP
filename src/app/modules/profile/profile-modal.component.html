@@ -1,0 +1,176 @@
+<div class="pm-overlay" (click)="close()">
+  <div class="pm-modal" (click)="$event.stopPropagation()">
+
+    <!-- ── Header ───────────────────────────────────────────── -->
+    <div class="pm-head">
+      <h2 class="pm-title">
+        <i class="fas fa-id-card-alt"></i> My Profile
+      </h2>
+      <button class="pm-close-btn" (click)="close()" type="button">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- ── Body ─────────────────────────────────────────────── -->
+    <div class="pm-body">
+
+      <!-- Avatar Banner -->
+      <div class="pm-banner" [style.background]="getRoleGradient()">
+        <div class="pm-avatar-ring">
+          <div class="pm-avatar">{{ initials }}</div>
+        </div>
+        <div class="pm-banner-text">
+          <h3 class="pm-full-name">{{ displayName }}</h3>
+          <span class="pm-role-badge">{{ role }}</span>
+          <p class="pm-username-line">
+            <i class="fas fa-at"></i> {{ username }}
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Account Info ──────────────────────────────────── -->
+      <div class="pm-section">
+        <div class="pm-section-label">
+          <i class="fas fa-user-circle"></i> Account Information
+        </div>
+        <div class="pm-card">
+          <div class="pm-row">
+            <span class="pm-lbl">
+              <i class="fas fa-envelope"></i> Email
+            </span>
+            <span class="pm-val" style="color:#3b82f6;">{{ email || '—' }}</span>
+          </div>
+          <div class="pm-row">
+            <span class="pm-lbl">
+              <i class="fas fa-user"></i> Username
+            </span>
+            <span class="pm-val pm-mono">{{ username || '—' }}</span>
+          </div>
+          <div class="pm-row">
+            <span class="pm-lbl">
+              <i class="fas fa-shield-alt"></i> Role
+            </span>
+            <span class="pm-val">
+              <span class="pm-chip" [style]="getRoleStyle()">{{ role }}</span>
+            </span>
+          </div>
+          <div class="pm-row" *ngIf="employeeId">
+            <span class="pm-lbl">
+              <i class="fas fa-id-badge"></i> Employee ID
+            </span>
+            <span class="pm-val pm-mono">{{ employeeId }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Loading ────────────────────────────────────────── -->
+      <div *ngIf="loading" class="pm-loading">
+        <div class="pm-spinner"></div>
+        <span>Loading employee details…</span>
+      </div>
+
+      <!-- ── Employment Details (API data) ─────────────────── -->
+      <div class="pm-section" *ngIf="!loading && employee">
+        <div class="pm-section-label">
+          <i class="fas fa-briefcase"></i> Employment Details
+        </div>
+        <div class="pm-card">
+          <div class="pm-row">
+            <span class="pm-lbl">
+              <i class="fas fa-hashtag"></i> Employee Code
+            </span>
+            <span class="pm-val pm-mono pm-highlight">
+              {{ employee.employeeCode }}
+            </span>
+          </div>
+          <div class="pm-row" *ngIf="employee.departmentName">
+            <span class="pm-lbl">
+              <i class="fas fa-building"></i> Department
+            </span>
+            <span class="pm-val">{{ employee.departmentName }}</span>
+          </div>
+          <div class="pm-row" *ngIf="employee.designationName">
+            <span class="pm-lbl">
+              <i class="fas fa-user-tie"></i> Designation
+            </span>
+            <span class="pm-val">{{ employee.designationName }}</span>
+          </div>
+          <div class="pm-row" *ngIf="employee.managerName">
+            <span class="pm-lbl">
+              <i class="fas fa-user-check"></i> Manager
+            </span>
+            <span class="pm-val">{{ employee.managerName }}</span>
+          </div>
+          <div class="pm-row">
+            <span class="pm-lbl">
+              <i class="fas fa-layer-group"></i> Employment Type
+            </span>
+            <span class="pm-val">{{ employee.employmentTypeName }}</span>
+          </div>
+          <div class="pm-row">
+            <span class="pm-lbl">
+              <i class="fas fa-circle"></i> Status
+            </span>
+            <span class="pm-val">
+              <span class="pm-status-dot"
+                [class.pm-status-active]="employee.isCurrentlyEmployed"
+                [class.pm-status-inactive]="!employee.isCurrentlyEmployed">
+              </span>
+              {{ employee.employeeStatusName }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Personal Details (API data) ───────────────────── -->
+      <div class="pm-section" *ngIf="!loading && employee">
+        <div class="pm-section-label">
+          <i class="fas fa-user-circle"></i> Personal Details
+        </div>
+        <div class="pm-card">
+          <div class="pm-row" *ngIf="employee.dateOfBirth">
+            <span class="pm-lbl">
+              <i class="fas fa-birthday-cake"></i> Date of Birth
+            </span>
+            <span class="pm-val">{{ formatDate(employee.dateOfBirth) }}</span>
+          </div>
+          <div class="pm-row">
+            <span class="pm-lbl">
+              <i class="fas fa-venus-mars"></i> Gender
+            </span>
+            <span class="pm-val">{{ employee.genderName }}</span>
+          </div>
+          <div class="pm-row" *ngIf="employee.phoneNumber">
+            <span class="pm-lbl">
+              <i class="fas fa-phone"></i> Phone
+            </span>
+            <span class="pm-val">{{ employee.phoneNumber }}</span>
+          </div>
+          <div class="pm-row">
+            <span class="pm-lbl">
+              <i class="fas fa-calendar-check"></i> Date Joined
+            </span>
+            <span class="pm-val">{{ formatDate(employee.dateOfJoining) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── No employee data (senior/admin roles) ──────────── -->
+      <div class="pm-no-employee"
+        *ngIf="!loading && !employee && !employeeId">
+        <i class="fas fa-user-shield"></i>
+        <p>You are logged in as <strong>{{ role }}</strong>.</p>
+        <p class="pm-no-emp-sub">No employee record is linked to this account.</p>
+      </div>
+
+    </div><!-- /pm-body -->
+
+    <!-- ── Footer ───────────────────────────────────────────── -->
+    <div class="pm-footer">
+      <button class="pm-btn-close" (click)="close()">
+        <i class="fas fa-times"></i> Close
+      </button>
+    </div>
+
+  </div>
+</div>

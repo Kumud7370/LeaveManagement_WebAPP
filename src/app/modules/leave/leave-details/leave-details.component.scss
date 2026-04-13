@@ -179,3 +179,184 @@
     &:hover:not(:disabled) { background: #dbeafe; border-color: #3b82f6; }
   }
 }
+
+// ── Dark Mode ──────────────────────────────────────────────────────────
+[data-theme="dark"] {
+  // Force the component root background dark
+  :host,
+  .ld-root {
+    background: #1e2535 !important;
+    color: #f1f5f9 !important;
+  }
+
+  // Header
+  .ld-header {
+    border-bottom-color: #2e3347;
+  }
+
+  .ld-avatar {
+    background: #1e3a5f;
+    color: #93c5fd;
+  }
+
+  .ld-name  { color: #f1f5f9 !important; }
+  .ld-code  { color: #6b7280; }
+  .ld-applied { color: #4b5563; }
+
+  // Badge — only border-color and bg tweaks needed, text colors are fine
+  .ld-badge {
+    &.pending        { background: #2d2208; color: #fcd34d; border-color: #92400e; }
+    &.admin-approved { background: #1e3a5f; color: #93c5fd; border-color: #1d4ed8; }
+    &.nayab-approved { background: #1e1b4b; color: #a5b4fc; border-color: #3730a3; }
+    &.approved       { background: #052e16; color: #86efac; border-color: #166534; }
+    &.rejected       { background: #2d0f0f; color: #fca5a5; border-color: #7f1d1d; }
+    &.cancelled      { background: #1a1d27; color: #94a3b8; border-color: #334155; }
+  }
+
+  // Date strip
+  .ld-dates {
+    background: #16213e;
+    border-bottom-color: #2e3347;
+  }
+
+  .ld-days-bubble {
+    border-right-color: #2e3347;
+  }
+
+  .ld-days-lbl { color: #4b5563; }
+
+  .ld-date-block {
+    border-right-color: #2e3347;
+  }
+
+  .ld-date-lbl { color: #4b5563; }
+  .ld-date-val { color: #f1f5f9; }
+  .ld-reason-text { color: #9ca3af; }
+
+  // Body
+  .ld-section-title { color: #4b5563; }
+
+  .ld-field {
+    border-bottom-color: #1e2535;
+  }
+
+  .ld-key { color: #6b7280; }
+  .ld-val { color: #e5e7eb; }
+
+  .ld-link {
+    color: #60a5fa;
+    &:hover { color: #93c5fd; }
+  }
+
+  .ld-leave-tag {
+    background: #1e3a5f;
+    color: #93c5fd;
+    border-color: #1d4ed8;
+  }
+
+  // Pending / progress notes
+  .ld-pending-note {
+    background: #2d2208;
+    border-color: #92400e;
+    color: #fcd34d;
+  }
+
+  .ld-progress-note {
+    background: #1e3a5f;
+    border-color: #1d4ed8;
+    color: #93c5fd;
+  }
+
+  // Approval chain
+  .ld-chain-connector {
+    background: #2e3347;
+    &.done     { background: #10b981; }
+    &.rejected { background: #ef4444; }
+  }
+
+  .ld-chain-node {
+    background: #1e2535;
+    border-color: #374151;
+
+    &.done     { background: #10b981; border-color: #10b981; }
+    &.rejected { background: #2d0f0f; border-color: #ef4444; }
+    &.pending  { background: #1e2535; border-color: #374151; }
+  }
+
+  .ld-chain-label {
+    color: #6b7280;
+    &.done     { color: #10b981; }
+    &.rejected { color: #ef4444; }
+  }
+
+  .ld-chain-date { color: #4b5563; }
+
+  // Rejection box
+  .ld-rejection-box {
+    background: #2d0f0f;
+    border-color: #7f1d1d;
+  }
+
+  .ld-rej-label { color: #fca5a5; }
+  .ld-rej-text  { color: #fcd34d; }
+
+  // Actions bar
+  .ld-actions {
+    border-top-color: #2e3347;
+  }
+
+  // Buttons
+  .ld-btn {
+    &.ld-btn-print {
+      background: #1e2535;
+      color: #cbd5e1;
+      border-color: #374151;
+
+      &:hover:not(:disabled) { background: #252838; border-color: #4b5563; }
+      i { color: #9ca3af; }
+    }
+
+    &.ld-btn-download {
+      background: #1e3a5f;
+      color: #93c5fd;
+      border-color: #1d4ed8;
+
+      &:hover:not(:disabled) { background: #1e40af; border-color: #3b82f6; }
+    }
+
+    &.ld-btn-approve {
+      background: #052e16;
+      color: #86efac;
+      border-color: #166534;
+
+      &:hover:not(:disabled) { background: #14532d; }
+    }
+
+    &.ld-btn-reject {
+      background: #2d0f0f;
+      color: #fca5a5;
+      border-color: #7f1d1d;
+
+      &:hover:not(:disabled) { background: #450a0a; }
+    }
+
+    &.ld-btn-cancel {
+      background: #1e2535;
+      color: #9ca3af;
+      border-color: #374151;
+
+      &:hover:not(:disabled) { background: #252838; }
+    }
+  }
+
+  // Loading / error states
+  .ld-loading,
+  .ld-error {
+    color: #6b7280;
+  }
+
+  .ld-spinner {
+    border-color: #2e3347;
+    border-top-color: #3b82f6;
+  }
+}

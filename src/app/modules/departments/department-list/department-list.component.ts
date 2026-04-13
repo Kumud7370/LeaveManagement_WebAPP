@@ -96,19 +96,30 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
 
   // ── Lifecycle ────────────────────────────────────────────────────────────────
 
-  ngOnInit(): void {
-    this.loadDepartments();
-    this.loadStats();
+ ngOnInit(): void {
+  this.loadDepartments();
+  this.loadStats();
 
-    // Rebuild column defs + refresh grid when language switches
-    this.langService.lang$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      this.buildColumnDefs();
-      if (this.gridApi) this.gridApi.setGridOption('columnDefs', this.columnDefs);
-      this.refreshGrid();
-      this.recalcStats();
-      this.cdr.detectChanges();
-    });
-  }
+  this.langService.lang$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+    this.buildColumnDefs();
+    if (this.gridApi) this.gridApi.setGridOption('columnDefs', this.columnDefs);
+    this.refreshGrid();
+    this.recalcStats();
+    this.cdr.detectChanges();
+  });
+
+  // Rebuild on theme change so cell badge colors update
+  const themeObserver = new MutationObserver(() => {
+    this.buildColumnDefs();
+    if (this.gridApi) {
+      this.gridApi.setGridOption('columnDefs', this.columnDefs);
+      this.gridApi.refreshCells({ force: true });
+    }
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme']
+  });
+}
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -152,100 +163,106 @@ export class DepartmentListComponent implements OnInit, OnDestroy {
   // ── Column Definitions ───────────────────────────────────────────────────────
 
   buildColumnDefs(): void {
-    this.columnDefs = [
-      {
-        headerName: this.langService.t('dept.col.actions'),
-        width: 120, minWidth: 120, maxWidth: 120,
-        sortable: false, filter: false, floatingFilter: false,
-        suppressFloatingFilterButton: true, suppressSizeToFit: true,
-        headerClass: 'actions-header-cell',
-        cellStyle: { borderRight: '2px solid #d1d5db' },
-        cellRenderer: (params: any) => {
-          const el = document.createElement('div');
-          el.className = 'dept-action-cell';
-          const isActive = params.data?.isActive;
-          el.innerHTML = `
-            <button class="dept-act-btn dept-edit-btn" title="${this.langService.t('common.edit')}" data-action="edit">
-              <i class="bi bi-pencil"></i>
-            </button>
-            <button class="dept-act-btn dept-power-btn ${isActive ? 'power-on' : 'power-off'}"
-              title="${isActive ? this.langService.t('common.deactivate') : this.langService.t('common.activate')}"
-              data-action="toggle">
-              <i class="bi bi-power"></i>
-            </button>
-            <button class="dept-act-btn dept-del-btn" title="${this.langService.t('common.delete')}" data-action="delete">
-              <i class="bi bi-trash"></i>
-            </button>`;
-          el.addEventListener('click', (e: MouseEvent) => {
-            const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement;
-            if (!btn) return;
-            const dept = params.data as Department;
-            switch (btn.getAttribute('data-action')) {
-              case 'edit':   this.editDepartment(dept);   break;
-              case 'toggle': this.toggleStatus(dept);     break;
-              case 'delete': this.deleteDepartment(dept); break;
-            }
-          });
-          return el;
-        }
-      },
-      {
-        headerName: this.langService.t('dept.col.name'),
-        field: 'departmentNameMr', minWidth: 180, flex: 2,
-        cellRenderer: (p: any) => {
-          const name   = this.getDeptName(p.data);
-          const nameEn = p.data?.departmentName;
-          return `<div>
-            <span style="font-weight:600;color:#1f2937;">${name}</span>
-            ${nameEn && name !== nameEn
-              ? `<span style="font-size:11px;color:#9ca3af;margin-left:6px;">(${nameEn})</span>`
-              : ''}
-          </div>`;
-        }
-      },
-      {
-        headerName: this.langService.t('dept.col.code'),
-        field: 'departmentCode', minWidth: 90, flex: 1,
-        cellRenderer: (p: any) =>
-          `<span style="font-family:'Courier New',monospace;font-size:12px;font-weight:600;
-           color:#475569;background:#f1f5f9;padding:2px 8px;border-radius:4px;">${p.value ?? ''}</span>`
-      },
-      {
-        headerName: this.langService.t('dept.col.employees'),
-        field: 'employeeCount', minWidth: 130, flex: 1,
-        filter: 'agNumberColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', justifyContent: 'center' },
-        cellRenderer: (p: any) =>
-          `<span style="background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:600;
-           padding:3px 10px;border-radius:999px;white-space:nowrap;">
-           ${p.value ?? 0} ${this.langService.t('dept.emp.count')}</span>`
-      },
-      {
-        headerName: this.langService.t('dept.col.active'),
-        field: 'isActive', minWidth: 100, flex: 0.9,
-        filter: false, floatingFilter: false,
-        cellStyle: { display: 'flex', alignItems: 'center', justifyContent: 'center' },
-        cellRenderer: (p: any) => p.value
-          ? `<span style="background:#dcfce7;color:#166534;font-size:12px;font-weight:600;
-             padding:3px 12px;border-radius:999px;">${this.langService.t('dept.status.active')}</span>`
-          : `<span style="background:#fee2e2;color:#991b1b;font-size:12px;font-weight:600;
-             padding:3px 12px;border-radius:999px;">${this.langService.t('dept.status.inactive')}</span>`
-      },
-      {
-        headerName: this.langService.t('dept.col.createdAt'),
-        field: 'createdAt', minWidth: 170, flex: 1.2,
-        cellStyle: { color: '#6b7280', fontSize: '12px' },
-        valueFormatter: (p) => {
-          if (!p.value) return '—';
-          const locale = this.langService.currentLang === 'mr' ? 'mr-IN'
-                       : this.langService.currentLang === 'hi' ? 'hi-IN' : 'en-GB';
-          return new Date(p.value).toLocaleDateString(locale,
-            { day: 'numeric', month: 'short', year: 'numeric' });
-        }
-      }
-    ];
-  }
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
+  this.columnDefs = [
+    {
+      // actions column — fix hover backgrounds
+      headerName: this.langService.t('dept.col.actions'),
+      width: 120, minWidth: 120, maxWidth: 120,
+      sortable: false, filter: false, floatingFilter: false,
+      suppressFloatingFilterButton: true, suppressSizeToFit: true,
+      headerClass: 'actions-header-cell',
+      cellStyle: { borderRight: isDark ? '2px solid #374151' : '2px solid #d1d5db' },
+      cellRenderer: (params: any) => {
+        const el = document.createElement('div');
+        el.className = 'dept-action-cell';
+        const isActive = params.data?.isActive;
+        el.innerHTML = `
+          <button class="dept-act-btn dept-edit-btn" title="${this.langService.t('common.edit')}" data-action="edit">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="dept-act-btn dept-power-btn ${isActive ? 'power-on' : 'power-off'}"
+            title="${isActive ? this.langService.t('common.deactivate') : this.langService.t('common.activate')}"
+            data-action="toggle">
+            <i class="bi bi-power"></i>
+          </button>
+          <button class="dept-act-btn dept-del-btn" title="${this.langService.t('common.delete')}" data-action="delete">
+            <i class="bi bi-trash"></i>
+          </button>`;
+        el.addEventListener('click', (e: MouseEvent) => {
+          const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement;
+          if (!btn) return;
+          const dept = params.data as Department;
+          switch (btn.getAttribute('data-action')) {
+            case 'edit':   this.editDepartment(dept);   break;
+            case 'toggle': this.toggleStatus(dept);     break;
+            case 'delete': this.deleteDepartment(dept); break;
+          }
+        });
+        return el;
+      }
+    },
+    {
+      headerName: this.langService.t('dept.col.name'),
+      field: 'departmentNameMr', minWidth: 180, flex: 2,
+      cellRenderer: (p: any) => {
+        const name   = this.getDeptName(p.data);
+        const nameEn = p.data?.departmentName;
+        return `<div>
+          <span style="font-weight:600;color:inherit;">${name}</span>
+          ${nameEn && name !== nameEn
+            ? `<span style="font-size:11px;opacity:0.5;margin-left:6px;">(${nameEn})</span>`
+            : ''}
+        </div>`;
+      }
+    },
+    {
+      headerName: this.langService.t('dept.col.code'),
+      field: 'departmentCode', minWidth: 90, flex: 1,
+      cellRenderer: (p: any) =>
+        `<span style="font-family:'Courier New',monospace;font-size:12px;font-weight:600;
+         color:inherit;background:${isDark ? 'rgba(75,85,99,0.4)' : '#f1f5f9'};
+         padding:2px 8px;border-radius:4px;">${p.value ?? ''}</span>`
+    },
+    {
+      headerName: this.langService.t('dept.col.employees'),
+      field: 'employeeCount', minWidth: 130, flex: 1,
+      filter: 'agNumberColumnFilter',
+      cellStyle: { display: 'flex', alignItems: 'center', justifyContent: 'center' },
+      cellRenderer: (p: any) =>
+        `<span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;
+         background:${isDark ? 'rgba(99,102,241,0.25)' : '#e0e7ff'};
+         color:${isDark ? '#c4b5fd' : '#3730a3'};">
+         ${p.value ?? 0} ${this.langService.t('dept.emp.count')}</span>`
+    },
+    {
+      headerName: this.langService.t('dept.col.active'),
+      field: 'isActive', minWidth: 100, flex: 0.9,
+      filter: false, floatingFilter: false,
+      cellStyle: { display: 'flex', alignItems: 'center', justifyContent: 'center' },
+      cellRenderer: (p: any) => p.value
+        ? `<span style="font-size:12px;font-weight:600;padding:3px 12px;border-radius:999px;
+            background:${isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7'};
+            color:${isDark ? '#86efac' : '#166534'};">${this.langService.t('dept.status.active')}</span>`
+        : `<span style="font-size:12px;font-weight:600;padding:3px 12px;border-radius:999px;
+            background:${isDark ? 'rgba(185,28,28,0.3)' : '#fee2e2'};
+            color:${isDark ? '#fca5a5' : '#991b1b'};">${this.langService.t('dept.status.inactive')}</span>`
+    },
+    {
+      headerName: this.langService.t('dept.col.createdAt'),
+      field: 'createdAt', minWidth: 170, flex: 1.2,
+      cellStyle: { color: '#6b7280', fontSize: '12px' },
+      valueFormatter: (p) => {
+        if (!p.value) return '—';
+        const locale = this.langService.currentLang === 'mr' ? 'mr-IN'
+                     : this.langService.currentLang === 'hi' ? 'hi-IN' : 'en-GB';
+        return new Date(p.value).toLocaleDateString(locale,
+          { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+    }
+  ];
+}
   // ── Grid ─────────────────────────────────────────────────────────────────────
 
   onGridReady(params: GridReadyEvent): void {

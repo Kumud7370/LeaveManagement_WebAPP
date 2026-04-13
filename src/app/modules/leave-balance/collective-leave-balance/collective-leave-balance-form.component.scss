@@ -262,3 +262,130 @@ select.cb-form-control {
   .cb-scope-toggle { flex-direction: column; }
   .cb-result-row  { flex-direction: column; }
 }
+
+// ── Dark Mode ─────────────────────────────────────────────────────────
+[data-theme="dark"] {
+
+  .cb-form-section  { border-bottom-color: #2e3347; }
+  .cb-section-title { color: #f1f5f9; }
+  .cb-form-group label { color: #cbd5e1; }
+
+  .cb-form-control {
+    background: #16213e;
+    color: #f1f5f9;
+    border-color: #374151;
+    &:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+    &::placeholder { color: #4b5563; }
+  }
+
+  select.cb-form-control {
+    background-color: #16213e !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 9L1 4h10z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 10px center !important;
+    background-size: 11px !important;
+    option { background: #1e2535; color: #f1f5f9; }
+  }
+
+  .cb-days-unit { color: #4b5563; }
+  .cb-form-hint { color: #4b5563; }
+  .cb-error-msg { color: #fca5a5; }
+
+  .cb-type-info {
+    background: #052e16;
+    border-color: #166534;
+    color: #86efac;
+  }
+
+  // Scope toggle
+  .cb-scope-btn {
+    background: #1e2535;
+    border-color: #374151;
+    color: #9ca3af;
+    &:hover:not(.active) { border-color: #10b981; color: #6ee7b7; background: #052e16; }
+  }
+  .cb-scope-btn.active {
+    background: #052e16;
+    border-color: #10b981;
+    color: #6ee7b7;
+  }
+
+  .cb-all-preview {
+    background: #1e3a5f;
+    border-color: #1d4ed8;
+    color: #93c5fd;
+  }
+
+  // Employee selector
+  .cb-employee-selector { border-color: #374151; }
+
+  .cb-emp-search-wrap {
+    background: #16213e;
+    border-bottom-color: #374151;
+  }
+  .cb-emp-search { color: #f1f5f9; }
+  .cb-emp-search::placeholder { color: #4b5563; }
+  .cb-select-all-btn {
+    background: #1e2535;
+    color: #cbd5e1;
+    border-color: #374151;
+    &:hover { background: #252838; }
+  }
+
+  .cb-emp-item {
+    border-bottom-color: #2e3347;
+    &:hover { background: #252838; }
+    &.checked { background: #052e16; }
+  }
+  .cb-emp-code { background: #374151; color: #9ca3af; }
+  .cb-emp-name { color: #e5e7eb; }
+
+  .cb-emp-footer {
+    background: #16213e;
+    border-top-color: #374151;
+  }
+  .cb-emp-count { color: #9ca3af; }
+
+  // Options card
+  .cb-option-card {
+    background: #16213e;
+    border-color: #374151;
+    &:hover { border-color: #10b981; background: #052e16; }
+    &.active { border-color: #10b981; background: #052e16; }
+  }
+  .cb-check-label { color: #e5e7eb; }
+
+  // Summary
+  .cb-summary {
+    background: linear-gradient(135deg, #052e16 0%, #1e3a5f 100%);
+    border-color: #166534;
+  }
+  .cb-summary-title { color: #86efac; }
+  .cb-summary-text  { color: #e5e7eb; }
+
+  // Alert
+  .cb-form-alert {
+    background: #2d0f0f;
+    border-color: #7f1d1d;
+    color: #fca5a5;
+  }
+
+  // Result banner
+  .cb-result-banner { background: #052e16; border-color: #166534; }
+  .cb-result-success { background: rgba(22,163,74,0.2); }
+  .cb-result-skip    { background: rgba(59,130,246,0.2); }
+  .cb-result-fail    { background: rgba(185,28,28,0.2); }
+  .cb-result-num     { color: #f1f5f9; }
+  .cb-result-note    { color: #9ca3af; }
+
+  // Footer
+  .cb-modal-footer { border-top-color: #2e3347; }
+  .cb-btn-secondary {
+    background: #1e2535;
+    color: #9ca3af;
+    border-color: #374151;
+    &:hover:not(:disabled) { background: #252838; }
+  }
+
+  .cb-loading-spinner { border-color: #2e3347; border-top-color: #10b981; }
+}

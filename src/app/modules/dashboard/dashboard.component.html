@@ -1,165 +1,161 @@
 <div class="dash-page">
 
-  <!-- ══ Loading ════════════════════════════════════════════════ -->
   <div class="dash-loading" *ngIf="isLoading">
     <div class="dash-spinner"></div>
-    <span>Loading dashboard…</span>
+    <span>{{ lang.t('dashboard.loading') }}</span>
   </div>
 
-  <!-- ══ Error ══════════════════════════════════════════════════ -->
   <div class="dash-error" *ngIf="loadingError && !isLoading">
     <i class="bi bi-exclamation-circle"></i>
     <span>{{ loadingError }}</span>
     <button class="dash-btn dash-btn-primary" (click)="loadDashboard()">
-      <i class="bi bi-arrow-clockwise"></i> Retry
+      <i class="bi bi-arrow-clockwise"></i> {{ lang.t('dashboard.btn.retry') }}
     </button>
   </div>
 
   <ng-container *ngIf="!isLoading && !loadingError">
 
-    <!-- ══ Page header ════════════════════════════════════════════ -->
     <div class="dash-header">
       <div>
-        <h1 class="dash-title">Dashboard</h1>
-        <p class="dash-subtitle">Welcome back — here's what's happening today.</p>
+        <h1 class="dash-title">{{ lang.t('dashboard.title') }}</h1>
+        <p class="dash-subtitle">{{ lang.t('dashboard.subtitle') }}</p>
       </div>
       <button class="dash-btn dash-btn-outline" (click)="loadDashboard()">
-        <i class="bi bi-arrow-clockwise"></i> Refresh
+        <i class="bi bi-arrow-clockwise"></i> {{ lang.t('dashboard.btn.refresh') }}
       </button>
     </div>
 
-    <!-- ══ Workforce ══════════════════════════════════════════════ -->
     <div class="dash-row-label">
-      <i class="bi bi-people"></i> Workforce
+      <i class="bi bi-people"></i> {{ lang.t('dashboard.section.workforce') }}
     </div>
     <div class="dash-stats-grid dash-stats-grid-3">
 
       <div class="dash-stat dash-stat-navy">
         <div class="dash-stat-icon"><i class="bi bi-people-fill"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Total Employees</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.total_employees') }}</p>
           <p class="dash-stat-value">{{ totalEmployees }}</p>
-          <p class="dash-stat-sub">active on roster</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.total_employees.sub') }}</p>
         </div>
       </div>
 
       <div class="dash-stat dash-stat-teal">
         <div class="dash-stat-icon"><i class="bi bi-building"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Departments</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.departments') }}</p>
           <p class="dash-stat-value">{{ totalDepartments }}</p>
-          <p class="dash-stat-sub">across the organisation</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.departments.sub') }}</p>
         </div>
       </div>
 
       <div class="dash-stat dash-stat-purple">
         <div class="dash-stat-icon"><i class="bi bi-award"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Designations</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.designations') }}</p>
           <p class="dash-stat-value">{{ totalDesignations }}</p>
-          <p class="dash-stat-sub">distinct job roles</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.designations.sub') }}</p>
         </div>
       </div>
 
     </div>
 
-    <!-- ══ Leave Summary ══════════════════════════════════════════ -->
     <div class="dash-row-label">
-      <i class="bi bi-calendar3"></i> Leave Summary
+      <i class="bi bi-calendar3"></i> {{ lang.t('dashboard.section.leave_summary') }}
     </div>
     <div class="dash-stats-grid dash-stats-grid-5">
 
       <div class="dash-stat dash-stat-blue">
         <div class="dash-stat-icon"><i class="bi bi-calendar3"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Total Requests</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.total_requests') }}</p>
           <p class="dash-stat-value">{{ leaveTotal }}</p>
-          <p class="dash-stat-sub">all time</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.total_requests.sub') }}</p>
         </div>
       </div>
 
       <div class="dash-stat dash-stat-yellow">
         <div class="dash-stat-icon"><i class="bi bi-hourglass-split"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Pending</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.pending') }}</p>
           <p class="dash-stat-value">{{ leavePending }}</p>
-          <p class="dash-stat-sub">awaiting admin review</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.pending.sub') }}</p>
         </div>
       </div>
 
-      <!-- In-pipeline: AdminApproved + NayabApproved -->
       <div class="dash-stat dash-stat-teal">
         <div class="dash-stat-icon"><i class="bi bi-arrow-repeat"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">In Pipeline</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.in_pipeline') }}</p>
           <p class="dash-stat-value">{{ leaveInPipeline }}</p>
-          <p class="dash-stat-sub">admin/nayab approved</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.in_pipeline.sub') }}</p>
         </div>
       </div>
 
       <div class="dash-stat dash-stat-green">
         <div class="dash-stat-icon"><i class="bi bi-calendar-check"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Fully Approved</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.fully_approved') }}</p>
           <p class="dash-stat-value">{{ leaveFullyApproved }}</p>
-          <p class="dash-stat-sub">{{ leaveTotal > 0 ? Math.round((leaveFullyApproved/leaveTotal)*100) : 0 }}% approval rate</p>
+          <p class="dash-stat-sub">
+            {{ leaveTotal > 0 ? Math.round((leaveFullyApproved / leaveTotal) * 100) : 0 }}%
+            {{ lang.t('dashboard.stat.fully_approved.sub') }}
+          </p>
         </div>
       </div>
 
       <div class="dash-stat dash-stat-red">
         <div class="dash-stat-icon"><i class="bi bi-calendar-x"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Rejected</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.rejected') }}</p>
           <p class="dash-stat-value">{{ leaveRejected }}</p>
-          <p class="dash-stat-sub">declined requests</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.rejected.sub') }}</p>
         </div>
       </div>
 
     </div>
 
-    <!-- ══ Leave Types & Balance ══════════════════════════════════ -->
     <div class="dash-row-label">
-      <i class="bi bi-tag"></i> Leave Status Detail
+      <i class="bi bi-tag"></i> {{ lang.t('dashboard.section.leave_detail') }}
     </div>
     <div class="dash-stats-grid dash-stats-grid-3">
 
       <div class="dash-stat dash-stat-slate">
         <div class="dash-stat-icon"><i class="bi bi-x-circle"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Cancelled</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.cancelled') }}</p>
           <p class="dash-stat-value">{{ leaveCancelled }}</p>
-          <p class="dash-stat-sub">cancelled by employee</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.cancelled.sub') }}</p>
         </div>
       </div>
 
       <div class="dash-stat dash-stat-blue">
         <div class="dash-stat-icon"><i class="bi bi-shield-check"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Admin Approved</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.admin_approved') }}</p>
           <p class="dash-stat-value">{{ leaveAdminApproved }}</p>
-          <p class="dash-stat-sub">forwarded to Nayab</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.admin_approved.sub') }}</p>
         </div>
       </div>
 
       <div class="dash-stat dash-stat-teal">
         <div class="dash-stat-icon"><i class="bi bi-shield-fill-check"></i></div>
         <div class="dash-stat-body">
-          <p class="dash-stat-label">Nayab Approved</p>
+          <p class="dash-stat-label">{{ lang.t('dashboard.stat.nayab_approved') }}</p>
           <p class="dash-stat-value">{{ leaveNayabApproved }}</p>
-          <p class="dash-stat-sub">forwarded to Tehsildar</p>
+          <p class="dash-stat-sub">{{ lang.t('dashboard.stat.nayab_approved.sub') }}</p>
         </div>
       </div>
 
     </div>
 
-    <!-- ══ Charts ════════════════════════════════════════════════ -->
-    <div class="dash-row-label"><i class="bi bi-bar-chart"></i> Trends</div>
+    <div class="dash-row-label">
+      <i class="bi bi-bar-chart"></i> {{ lang.t('dashboard.section.trends') }}
+    </div>
     <div class="dash-charts-grid">
 
-      <!-- Leave Breakdown Donut -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-pie-chart-fill"></i> Leave Breakdown</h3>
+          <h3><i class="bi bi-pie-chart-fill"></i> {{ lang.t('dashboard.chart.leave_breakdown') }}</h3>
         </div>
         <div class="dash-card-body">
           <apx-chart
@@ -175,14 +171,13 @@
         </div>
       </div>
 
-      <!-- Department Employees Donut -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-building"></i> Employees by Department</h3>
+          <h3><i class="bi bi-building"></i> {{ lang.t('dashboard.chart.emp_by_dept') }}</h3>
         </div>
         <div class="dash-card-body">
           <div *ngIf="totalDepartments === 0" class="dash-empty">
-            <i class="bi bi-building"></i> No department data available
+            <i class="bi bi-building"></i> {{ lang.t('dashboard.chart.no_dept_data') }}
           </div>
           <apx-chart *ngIf="totalDepartments > 0"
             [series]="deptDonutChart.series"
@@ -197,10 +192,9 @@
         </div>
       </div>
 
-      <!-- Leave Trend Line Chart -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-graph-up-arrow"></i> Leave Trends — Last 7 Days</h3>
+          <h3><i class="bi bi-graph-up-arrow"></i> {{ lang.t('dashboard.chart.leave_trend') }}</h3>
         </div>
         <div class="dash-card-body">
           <apx-chart
@@ -221,10 +215,9 @@
         </div>
       </div>
 
-      <!-- Leave Type Bar Chart -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-bar-chart-fill"></i> Leaves by Type</h3>
+          <h3><i class="bi bi-bar-chart-fill"></i> {{ lang.t('dashboard.chart.leaves_by_type') }}</h3>
         </div>
         <div class="dash-card-body">
           <apx-chart
@@ -247,24 +240,29 @@
 
     </div>
 
-    <!-- ══ Tables ═════════════════════════════════════════════════ -->
-    <div class="dash-row-label"><i class="bi bi-list-check"></i> Activity</div>
+    <div class="dash-row-label">
+      <i class="bi bi-list-check"></i> {{ lang.t('dashboard.section.activity') }}
+    </div>
     <div class="dash-tables-grid">
 
-      <!-- Pending Leaves -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-hourglass-split"></i> Pending Leave Requests</h3>
+          <h3><i class="bi bi-hourglass-split"></i> {{ lang.t('dashboard.table.pending_title') }}</h3>
           <span class="dash-badge dash-badge-yellow">{{ leavePending }}</span>
         </div>
         <div class="dash-card-body-table">
           <div *ngIf="pendingLeavesList.length === 0" class="dash-empty">
-            <i class="bi bi-check2-all"></i> No pending requests
+            <i class="bi bi-check2-all"></i> {{ lang.t('dashboard.table.no_pending') }}
           </div>
           <table *ngIf="pendingLeavesList.length > 0" class="dash-table">
-            <thead><tr>
-              <th>Employee</th><th>Type</th><th>From</th><th>Days</th>
-            </tr></thead>
+            <thead>
+              <tr>
+                <th>{{ lang.t('dashboard.col.employee') }}</th>
+                <th>{{ lang.t('dashboard.col.type') }}</th>
+                <th>{{ lang.t('dashboard.col.from') }}</th>
+                <th>{{ lang.t('dashboard.col.days') }}</th>
+              </tr>
+            </thead>
             <tbody>
               <tr *ngFor="let l of pendingLeavesList">
                 <td>
@@ -284,19 +282,24 @@
           </table>
         </div>
       </div>
-
-      <!-- Upcoming Approved Leaves -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-calendar-week"></i> Upcoming Leaves (14 days)</h3>
+          <h3><i class="bi bi-calendar-week"></i> {{ lang.t('dashboard.table.upcoming_title') }}</h3>
           <span class="dash-badge dash-badge-blue">{{ upcomingLeaves.length }}</span>
         </div>
         <div class="dash-card-body-table">
           <div *ngIf="upcomingLeaves.length === 0" class="dash-empty">
-            <i class="bi bi-calendar2-check"></i> No upcoming leaves
+            <i class="bi bi-calendar2-check"></i> {{ lang.t('dashboard.table.no_upcoming') }}
           </div>
           <table *ngIf="upcomingLeaves.length > 0" class="dash-table">
-            <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>Days</th></tr></thead>
+            <thead>
+              <tr>
+                <th>{{ lang.t('dashboard.col.employee') }}</th>
+                <th>{{ lang.t('dashboard.col.type') }}</th>
+                <th>{{ lang.t('dashboard.col.from') }}</th>
+                <th>{{ lang.t('dashboard.col.days') }}</th>
+              </tr>
+            </thead>
             <tbody>
               <tr *ngFor="let l of upcomingLeaves">
                 <td>
@@ -317,18 +320,22 @@
         </div>
       </div>
 
-      <!-- Department List -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-building"></i> Departments</h3>
+          <h3><i class="bi bi-building"></i> {{ lang.t('dashboard.table.dept_title') }}</h3>
           <span class="dash-badge dash-badge-blue">{{ totalDepartments }}</span>
         </div>
         <div class="dash-card-body-table">
           <div *ngIf="departmentList.length === 0" class="dash-empty">
-            <i class="bi bi-building"></i> No department data
+            <i class="bi bi-building"></i> {{ lang.t('dashboard.table.no_dept') }}
           </div>
           <table *ngIf="departmentList.length > 0" class="dash-table">
-            <thead><tr><th>Department</th><th>Employees</th></tr></thead>
+            <thead>
+              <tr>
+                <th>{{ lang.t('dashboard.col.department') }}</th>
+                <th>{{ lang.t('dashboard.col.employees') }}</th>
+              </tr>
+            </thead>
             <tbody>
               <tr *ngFor="let d of departmentList">
                 <td>
@@ -343,44 +350,48 @@
           </table>
         </div>
       </div>
-
-      <!-- Leave Status Breakdown Table -->
       <div class="dash-card">
         <div class="dash-card-head">
-          <h3><i class="bi bi-list-check"></i> Status Breakdown</h3>
+          <h3><i class="bi bi-list-check"></i> {{ lang.t('dashboard.table.status_title') }}</h3>
           <span class="dash-badge dash-badge-blue">{{ leaveTotal }}</span>
         </div>
         <div class="dash-card-body-table">
           <table class="dash-table">
-            <thead><tr><th>Status</th><th>Count</th><th>Share</th></tr></thead>
+            <thead>
+              <tr>
+                <th>{{ lang.t('dashboard.col.status') }}</th>
+                <th>{{ lang.t('dashboard.col.count') }}</th>
+                <th>{{ lang.t('dashboard.col.share') }}</th>
+              </tr>
+            </thead>
             <tbody>
               <tr>
-                <td><span class="dash-status badge-pending">Pending</span></td>
+                <td><span class="dash-status badge-pending">{{ lang.t('dashboard.status.pending') }}</span></td>
                 <td><span class="dash-days">{{ leavePending }}</span></td>
                 <td>{{ leaveTotal > 0 ? Math.round((leavePending / leaveTotal) * 100) : 0 }}%</td>
               </tr>
               <tr>
-                <td><span class="dash-status badge-admin-approved">Admin Approved</span></td>
+                <td><span class="dash-status badge-admin-approved">{{ lang.t('dashboard.status.admin_approved') }}</span></td>
                 <td><span class="dash-days">{{ leaveAdminApproved }}</span></td>
                 <td>{{ leaveTotal > 0 ? Math.round((leaveAdminApproved / leaveTotal) * 100) : 0 }}%</td>
               </tr>
               <tr>
-                <td><span class="dash-status badge-nayab-approved">Nayab Approved</span></td>
+                <td><span class="dash-status badge-nayab-approved">{{ lang.t('dashboard.status.nayab_approved') }}</span></td>
                 <td><span class="dash-days">{{ leaveNayabApproved }}</span></td>
                 <td>{{ leaveTotal > 0 ? Math.round((leaveNayabApproved / leaveTotal) * 100) : 0 }}%</td>
               </tr>
               <tr>
-                <td><span class="dash-status badge-approved">Fully Approved</span></td>
+                <td><span class="dash-status badge-approved">{{ lang.t('dashboard.status.fully_approved') }}</span></td>
                 <td><span class="dash-days">{{ leaveFullyApproved }}</span></td>
                 <td>{{ leaveTotal > 0 ? Math.round((leaveFullyApproved / leaveTotal) * 100) : 0 }}%</td>
               </tr>
               <tr>
-                <td><span class="dash-status badge-rejected">Rejected</span></td>
+                <td><span class="dash-status badge-rejected">{{ lang.t('dashboard.status.rejected') }}</span></td>
                 <td><span class="dash-days">{{ leaveRejected }}</span></td>
                 <td>{{ leaveTotal > 0 ? Math.round((leaveRejected / leaveTotal) * 100) : 0 }}%</td>
               </tr>
               <tr>
-                <td><span class="dash-status badge-cancelled">Cancelled</span></td>
+                <td><span class="dash-status badge-cancelled">{{ lang.t('dashboard.status.cancelled') }}</span></td>
                 <td><span class="dash-days">{{ leaveCancelled }}</span></td>
                 <td>{{ leaveTotal > 0 ? Math.round((leaveCancelled / leaveTotal) * 100) : 0 }}%</td>
               </tr>

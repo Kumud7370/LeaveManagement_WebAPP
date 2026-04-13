@@ -226,12 +226,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
           const lang = this.langService.currentLang;
           const name = (lang === 'en' && params.data.fullNameEn) ? params.data.fullNameEn
             : (lang === 'hi' && params.data.fullNameHi) ? params.data.fullNameHi
-              : params.data.fullName                       
-              || params.data.fullNameEn                
+              : params.data.fullName
+              || params.data.fullNameEn
               || [params.data.firstNameMr, params.data.middleNameMr, params.data.lastNameMr]
-                .filter(Boolean).join(' ')          
+                .filter(Boolean).join(' ')
               || [params.data.firstName, params.data.lastName]
-                .filter(Boolean).join(' ')              
+                .filter(Boolean).join(' ')
               || '';
           const code = params.data.employeeCode || '';
           const search = this.searchTerm || '';
@@ -266,14 +266,25 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         headerName: t('employee.col.department'),
         field: 'departmentName', width: 170, minWidth: 130,
         cellRenderer: (params: any) => {
-          const val = params.value || 'N/A';
-          return `<span style="color:#374151;">${this.highlightText(val, this.searchTerm)}</span>`;
+          if (!params.data) return '';
+          const lang = this.langService.currentLang;
+          const val = lang === 'mr' ? (params.data.departmentNameMr || params.data.departmentName)
+            : lang === 'hi' ? (params.data.departmentNameHi || params.data.departmentName)
+              : (params.data.departmentNameEn || params.data.departmentName) || 'N/A';
+          return `<span style="color:#374151;">${this.highlightText(val || 'N/A', this.searchTerm)}</span>`;
         }
       },
       {
         headerName: t('employee.col.designation'),
         field: 'designationName', width: 170, minWidth: 130,
-        cellStyle: { color: '#6b7280' }
+        cellRenderer: (params: any) => {
+          if (!params.data) return '';
+          const lang = this.langService.currentLang;
+          const val = lang === 'mr' ? (params.data.designationNameMr || params.data.designationName)
+            : lang === 'hi' ? (params.data.designationNameHi || params.data.designationName)
+              : (params.data.designationNameEn || params.data.designationName) || 'N/A';
+          return `<span style="color:#6b7280;">${val || 'N/A'}</span>`;
+        }
       },
       {
         headerName: t('employee.col.empType'),
@@ -332,15 +343,25 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.loadStats();
     this.loadEmployees();
 
-    // Rebuild column defs + re-render on language switch
     this.langService.lang$.pipe(skip(1), takeUntil(this.destroy$)).subscribe(() => {
-      this.buildColumnDefs();
-      if (this.gridApi) {
-        this.gridApi.setGridOption('columnDefs', this.columnDefs);
-        refreshGrid(this.gridApi);
-      }
-      this.cdr.detectChanges();
-    });
+    this.buildColumnDefs();
+    if (this.gridApi) {
+      this.gridApi.setGridOption('columnDefs', this.columnDefs);
+      refreshGrid(this.gridApi);
+    }
+    this.cdr.detectChanges();
+  });
+
+  const themeObserver = new MutationObserver(() => {
+    this.buildColumnDefs();
+    if (this.gridApi) {
+      this.gridApi.setGridOption('columnDefs', this.columnDefs);
+      this.gridApi.refreshCells({ force: true });
+    }
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme']
+  });
   }
 
   ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }

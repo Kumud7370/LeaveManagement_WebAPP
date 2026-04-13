@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -49,6 +49,7 @@ const balanceGridTheme = themeQuartz.withParams({
   standalone: true,
   templateUrl: './leave-balance-list.component.html',
   styleUrls: ['./leave-balance-list.component.scss'],
+  encapsulation: ViewEncapsulation.None,
   imports: [CommonModule, FormsModule, AgGridAngular, LeaveBalanceFormComponent, CollectiveLeaveBalanceFormComponent]
 })
 export class LeaveBalanceListComponent implements OnInit, OnDestroy {
@@ -121,17 +122,29 @@ export class LeaveBalanceListComponent implements OnInit, OnDestroy {
     for (let y = cur + 1; y >= cur - 3; y--) this.yearOptions.push(y);
   }
 
-  ngOnInit(): void {
-    this.buildColumnDefs();
-    this.loadLeaveTypes();
-    this.loadBalances();
+ngOnInit(): void {
+  this.buildColumnDefs();
+  this.loadLeaveTypes();
+  this.loadBalances();
 
-    this.langService.lang$.pipe(skip(1), takeUntil(this.destroy$)).subscribe(() => {
-      this.buildColumnDefs();
-      if (this.gridApi) this.gridApi.setGridOption('columnDefs', this.columnDefs);
-      this.cdr.detectChanges();
-    });
-  }
+  this.langService.lang$.pipe(skip(1), takeUntil(this.destroy$)).subscribe(() => {
+    this.buildColumnDefs();
+    if (this.gridApi) this.gridApi.setGridOption('columnDefs', this.columnDefs);
+    this.cdr.detectChanges();
+  });
+
+  // Rebuild on theme change so cell colors update
+  const themeObserver = new MutationObserver(() => {
+    this.buildColumnDefs();
+    if (this.gridApi) {
+      this.gridApi.setGridOption('columnDefs', this.columnDefs);
+      this.gridApi.refreshCells({ force: true });
+    }
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme']
+  });
+}
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -141,119 +154,133 @@ export class LeaveBalanceListComponent implements OnInit, OnDestroy {
   }
 
   buildColumnDefs(): void {
-    const t = (k: string) => this.langService.t(k);
-    const locale = this.langService.currentLang === 'mr' ? 'mr-IN'
-                 : this.langService.currentLang === 'hi' ? 'hi-IN' : 'en-GB';
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const t = (k: string) => this.langService.t(k);
+  const locale = this.langService.currentLang === 'mr' ? 'mr-IN'
+               : this.langService.currentLang === 'hi' ? 'hi-IN' : 'en-GB';
 
-    this.columnDefs = [
-      {
-        headerName: t('lb.col.actions'),
-        width: 160, minWidth: 160, maxWidth: 160,
-        sortable: false, filter: false, floatingFilter: false,
-        suppressFloatingFilterButton: true,
-        headerClass: 'lb-action-col',
-        cellClass: 'lb-action-cell lb-action-col',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0', overflow: 'visible' },
-        cellRenderer: LeaveBalanceActionCellRendererComponent,
-        suppressSizeToFit: true
-      },
-      {
-        headerName: t('lb.col.employee'),
-        field: 'employeeName',
-        width: 200, minWidth: 160,
-        cellRenderer: (p: any) => p.value
-          ? `<div style="display:flex;flex-direction:column;gap:2px;justify-content:center;height:100%;">
-               <span style="font-weight:600;color:#111827;font-size:13px;">${p.value}</span>
-               <span style="font-size:11px;color:#9ca3af;font-family:monospace;">${p.data?.employeeCode || ''}</span>
-             </div>` : ''
-      },
-      {
-        headerName: t('lb.col.leaveType'),
-        field: 'leaveTypeName',
-        width: 160, minWidth: 130,
-        cellRenderer: (p: any) => {
-          if (!p.value) return '';
-          const c = p.data?.leaveTypeColor || '#3b82f6';
-          return `<span style="display:inline-flex;align-items:center;padding:3px 10px;
-            background:${c}18;color:${c};border:1px solid ${c}40;
-            border-radius:5px;font-size:12px;font-weight:600;">${p.value}</span>`;
-        }
-      },
-      {
-        headerName: t('lb.col.year'),
-        field: 'year',
-        width: 90, minWidth: 80,
-        cellRenderer: (p: any) => p.data?.isCurrentYear
-          ? `<span style="display:inline-flex;padding:2px 10px;border-radius:9999px;
-              font-size:12px;font-weight:700;background:#dbeafe;color:#1d4ed8;">${p.value}</span>`
-          : `<span style="font-size:13px;color:#6b7280;">${p.value}</span>`
-      },
-      {
-        headerName: t('lb.col.allocated'),
-        field: 'totalAllocated',
-        width: 115, minWidth: 100,
-        cellRenderer: (p: any) => {
-          const total = (p.value || 0) + (p.data?.carriedForward || 0);
-          return `<span style="display:inline-flex;padding:2px 10px;border-radius:9999px;
-            font-size:12px;font-weight:600;background:#f1f5f9;color:#374151;">${total} ${t('lb.days')}</span>`;
-        }
-      },
-      {
-        headerName: t('lb.col.consumed'),
-        field: 'consumed',
-        width: 115, minWidth: 100,
-        cellRenderer: (p: any) =>
-          `<span style="display:inline-flex;padding:2px 10px;border-radius:9999px;
-            font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;">${p.value ?? 0} ${t('lb.days')}</span>`
-      },
-      {
-        headerName: t('lb.col.carryFwd'),
-        field: 'carriedForward',
-        width: 110, minWidth: 100,
-        cellRenderer: (p: any) => p.value > 0
-          ? `<span style="display:inline-flex;padding:2px 10px;border-radius:9999px;
-              font-size:12px;font-weight:600;background:#f0fdf4;color:#15803d;">${p.value} ${t('lb.days')}</span>`
-          : `<span style="color:#d1d5db;font-size:13px;">—</span>`
-      },
-      {
-        headerName: t('lb.col.available'),
-        field: 'available',
-        width: 115, minWidth: 100,
-        cellRenderer: (p: any) => {
-          const low   = p.data?.isLowBalance;
-          const bg    = low ? '#fee2e2' : '#dcfce7';
-          const color = low ? '#991b1b' : '#166534';
-          const icon  = low ? ` <i class="bi bi-exclamation-triangle-fill" style="font-size:10px;"></i>` : '';
-          return `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 10px;
-            border-radius:9999px;font-size:12px;font-weight:600;background:${bg};color:${color};">
-            ${p.value ?? 0} ${t('lb.days')}${icon}</span>`;
-        }
-      },
-      {
-        headerName: t('lb.col.utilization'),
-        field: 'utilizationPercentage',
-        width: 160, minWidth: 140,
-        cellRenderer: (p: any) => {
-          const pct   = Math.round(p.value ?? 0);
-          const color = pct >= 90 ? '#ef4444' : pct >= 70 ? '#f59e0b' : '#10b981';
-          return `<div style="display:flex;align-items:center;gap:8px;width:100%;">
-            <div style="flex:1;height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;">
-              <div style="width:${Math.min(pct,100)}%;height:100%;background:${color};border-radius:3px;"></div>
-            </div>
-            <span style="font-size:12px;font-weight:700;color:${color};min-width:36px;text-align:right;">${pct}%</span>
-          </div>`;
-        }
-      },
-      {
-        headerName: t('lb.col.lastUpdated'),
-        field: 'lastUpdated',
-        width: 140, minWidth: 120,
-        valueFormatter: (p: any) => p.value
-          ? new Date(p.value).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
-        cellStyle: { color: '#6b7280', fontSize: '12px' }
+  this.columnDefs = [
+    {
+      headerName: t('lb.col.actions'),
+      width: 160, minWidth: 160, maxWidth: 160,
+      sortable: false, filter: false, floatingFilter: false,
+      suppressFloatingFilterButton: true,
+      headerClass: 'lb-action-col',
+      cellClass: 'lb-action-cell lb-action-col',
+      cellStyle: { display: 'flex', alignItems: 'center', padding: '0', overflow: 'visible' },
+      cellRenderer: LeaveBalanceActionCellRendererComponent,
+      suppressSizeToFit: true
+    },
+    {
+      headerName: t('lb.col.employee'),
+      field: 'employeeName',
+      width: 200, minWidth: 160,
+      cellRenderer: (p: any) => p.value
+        ? `<div style="display:flex;flex-direction:column;gap:2px;justify-content:center;height:100%;">
+             <span style="font-weight:600;color:inherit;font-size:13px;">${p.value}</span>
+             <span style="font-size:11px;color:inherit;opacity:0.5;font-family:monospace;">${p.data?.employeeCode || ''}</span>
+           </div>` : ''
+    },
+    {
+      headerName: t('lb.col.leaveType'),
+      field: 'leaveTypeName',
+      width: 160, minWidth: 130,
+      cellRenderer: (p: any) => {
+        if (!p.value) return '';
+        const c = p.data?.leaveTypeColor || '#3b82f6';
+        return `<span style="display:inline-flex;align-items:center;padding:3px 10px;
+          background:${c}${isDark ? '30' : '18'};color:${c};border:1px solid ${c}${isDark ? '60' : '40'};
+          border-radius:5px;font-size:12px;font-weight:600;">${p.value}</span>`;
       }
-    ];
-  }
+    },
+    {
+      headerName: t('lb.col.year'),
+      field: 'year',
+      width: 90, minWidth: 80,
+      cellRenderer: (p: any) => p.data?.isCurrentYear
+        ? `<span style="display:inline-flex;padding:2px 10px;border-radius:9999px;
+            font-size:12px;font-weight:700;
+            background:${isDark ? 'rgba(59,130,246,0.3)' : '#dbeafe'};
+            color:${isDark ? '#93c5fd' : '#1d4ed8'};">${p.value}</span>`
+        : `<span style="font-size:13px;color:inherit;opacity:0.7;">${p.value}</span>`
+    },
+    {
+      headerName: t('lb.col.allocated'),
+      field: 'totalAllocated',
+      width: 115, minWidth: 100,
+      cellRenderer: (p: any) => {
+        const total = (p.value || 0) + (p.data?.carriedForward || 0);
+        return `<span style="display:inline-flex;padding:2px 10px;border-radius:9999px;
+          font-size:12px;font-weight:600;
+          background:${isDark ? 'rgba(75,85,99,0.4)' : '#f1f5f9'};
+          color:${isDark ? '#cbd5e1' : '#374151'};">${total} ${t('lb.days')}</span>`;
+      }
+    },
+    {
+      headerName: t('lb.col.consumed'),
+      field: 'consumed',
+      width: 115, minWidth: 100,
+      cellRenderer: (p: any) =>
+        `<span style="display:inline-flex;padding:2px 10px;border-radius:9999px;
+          font-size:12px;font-weight:600;
+          background:${isDark ? 'rgba(217,119,6,0.25)' : '#fef3c7'};
+          color:${isDark ? '#fcd34d' : '#92400e'};">${p.value ?? 0} ${t('lb.days')}</span>`
+    },
+    {
+      headerName: t('lb.col.carryFwd'),
+      field: 'carriedForward',
+      width: 110, minWidth: 100,
+      cellRenderer: (p: any) => p.value > 0
+        ? `<span style="display:inline-flex;padding:2px 10px;border-radius:9999px;
+            font-size:12px;font-weight:600;
+            background:${isDark ? 'rgba(22,163,74,0.25)' : '#f0fdf4'};
+            color:${isDark ? '#86efac' : '#15803d'};">${p.value} ${t('lb.days')}</span>`
+        : `<span style="opacity:0.3;font-size:13px;">—</span>`
+    },
+    {
+      headerName: t('lb.col.available'),
+      field: 'available',
+      width: 115, minWidth: 100,
+      cellRenderer: (p: any) => {
+        const low = p.data?.isLowBalance;
+        const bg    = low
+          ? (isDark ? 'rgba(185,28,28,0.3)' : '#fee2e2')
+          : (isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7');
+        const color = low
+          ? (isDark ? '#fca5a5' : '#991b1b')
+          : (isDark ? '#86efac' : '#166534');
+        const icon = low ? ` <i class="bi bi-exclamation-triangle-fill" style="font-size:10px;"></i>` : '';
+        return `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 10px;
+          border-radius:9999px;font-size:12px;font-weight:600;background:${bg};color:${color};">
+          ${p.value ?? 0} ${t('lb.days')}${icon}</span>`;
+      }
+    },
+    {
+      headerName: t('lb.col.utilization'),
+      field: 'utilizationPercentage',
+      width: 160, minWidth: 140,
+      cellRenderer: (p: any) => {
+        const pct   = Math.round(p.value ?? 0);
+        const color = pct >= 90 ? '#ef4444' : pct >= 70 ? '#f59e0b' : '#10b981';
+        const trackBg = isDark ? '#374151' : '#e5e7eb';
+        return `<div style="display:flex;align-items:center;gap:8px;width:100%;">
+          <div style="flex:1;height:6px;background:${trackBg};border-radius:3px;overflow:hidden;">
+            <div style="width:${Math.min(pct,100)}%;height:100%;background:${color};border-radius:3px;"></div>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:${color};min-width:36px;text-align:right;">${pct}%</span>
+        </div>`;
+      }
+    },
+    {
+      headerName: t('lb.col.lastUpdated'),
+      field: 'lastUpdated',
+      width: 140, minWidth: 120,
+      valueFormatter: (p: any) => p.value
+        ? new Date(p.value).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
+      cellStyle: { color: isDark ? '#6b7280' : '#6b7280', fontSize: '12px' }
+    }
+  ];
+}
 
   @HostListener('window:resize')
   onWindowResize(): void { this.scheduleSizeColumnsToFit(320); }

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,7 +18,8 @@ import {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './employee-form.component.html',
-  styleUrls: ['./employee-form.component.scss']
+  styleUrls: ['./employee-form.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
 export class EmployeeFormComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
@@ -82,7 +83,7 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadDepartments();
-    this.loadDesignations();
+    // this.loadDesignations();
 
     if (this.isModal && this.employeeId) {
       this.isEditMode = true;
@@ -99,6 +100,28 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
+
+  onDepartmentChange(departmentId: string): void {
+  this.designations = [];
+  this.employeeForm.get('designationId')?.setValue('');
+  
+  if (!departmentId) return;
+  
+  this.isDesignationsLoading = true;
+  this.designationService.getDesignationsByDepartment(departmentId)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+      next: (response: any) => {
+        const raw = this.extractArray(response);
+        this.designations = raw.map((d: any) => ({
+          id: d.designationId ?? d.id,
+          name: d.designationNameMr || d.designationName || d.name
+        }));
+        this.isDesignationsLoading = false;
+      },
+      error: () => { this.isDesignationsLoading = false; }
+    });
+}
 
   private loadDepartments(): void {
     this.isDepartmentsLoading = true;
@@ -211,6 +234,9 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
       profileImageUrl: employee.profileImageUrl,
       biometricId: employee.biometricId
     });
+    if (employee.departmentId) {
+    this.onDepartmentChange(employee.departmentId);
+  }
   }
 
   private toEnumString<T extends object>(enumObj: T, value: any): string {

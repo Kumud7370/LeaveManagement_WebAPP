@@ -180,3 +180,100 @@
   border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
   border-radius: 50%; animation: hlFormSpin 0.7s linear infinite;
 }
+
+// ── Dark Mode ─────────────────────────────────────────────────────────
+
+[data-theme="dark"] {
+
+  .hl-form-wrapper {
+    background: #1e2535;
+  }
+
+  // Header
+  .hl-form-header { border-bottom-color: #2e3347; }
+  .hl-form-title  { color: #f1f5f9; }
+  .hl-form-subtitle { color: #9ca3af; }
+
+  // Loading
+  .hl-form-loading { color: #9ca3af; }
+  .hl-form-spinner { border-color: #2e3347; border-top-color: #3b82f6; }
+
+  // Labels
+  .hl-label { color: #cbd5e1; }
+
+  // Inputs
+  .hl-input {
+    background: #16213e;
+    color: #f1f5f9;
+    border-color: #374151;
+
+    &:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+    &::placeholder { color: #4b5563; }
+    &:disabled { background: #1a1d27; color: #4b5563; }
+  }
+
+  // Select arrow fix (prevents tiling)
+  select.hl-input {
+    background-color: #16213e !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 9L1 4h10z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 11px !important;
+    option { background: #1e2535; color: #f1f5f9; }
+  }
+
+  // Units
+  .hl-unit { color: #4b5563; }
+
+  // Char count / hints
+  .hl-char-count { color: #4b5563; }
+  .hl-hint-msg   { color: #4b5563; }
+
+  // Color picker
+  .hl-color-preview {
+    background: #16213e;
+    border-color: #374151;
+  }
+  .hl-color-picker { background: #16213e; border-color: #374151; }
+
+  // Section title
+  .hl-section-title {
+    color: #4b5563;
+    border-bottom-color: #2e3347;
+  }
+
+  // Toggle cards
+  .hl-toggle-card {
+    background: #16213e;
+    border-color: #2e3347;
+    &:hover { border-color: #4b5563; }
+  }
+  .hl-toggle-title { color: #e5e7eb; }
+  .hl-toggle-desc  { color: #6b7280; }
+
+  // Carry forward extra
+  .hl-carry-extra {
+    background: #1a1d27;
+    border-top-color: #2e3347;
+  }
+
+  // Alert
+  .hl-alert-error {
+    background: #2d0f0f;
+    border-color: #7f1d1d;
+    color: #fca5a5;
+  }
+
+  // Form actions
+  .hl-form-actions { border-top-color: #2e3347; }
+
+  .hl-form-btn-cancel {
+    background: #1e2535;
+    color: #9ca3af;
+    border-color: #374151;
+    &:hover:not(:disabled) { background: #252838; border-color: #4b5563; }
+  }
+}

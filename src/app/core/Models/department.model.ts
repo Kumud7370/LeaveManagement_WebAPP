@@ -1,9 +1,11 @@
 export interface Department {
   departmentId: string;
   departmentCode: string;
-  departmentName: string;       
-  departmentNameMr?: string;     
+  departmentNameMr: string;
+  departmentName?: string;
   departmentNameHi?: string;
+  descriptionMr?: string;
+  descriptionHi?: string;
   description?: string;
   isActive: boolean;
   displayOrder: number;
@@ -50,7 +52,10 @@ export interface AuditInfo {
 
 export interface CreateDepartmentRequest {
   departmentCode: string;
-  departmentName: string;
+  departmentNameMr: string;
+  departmentName?: string;
+  departmentNameHi?: string;
+  descriptionMr?: string;
   description?: string;
   displayOrder?: number;
   isActive?: boolean;
@@ -59,7 +64,10 @@ export interface CreateDepartmentRequest {
 export interface UpdateDepartmentRequest {
   departmentId: string;
   departmentCode: string;
-  departmentName: string;
+  departmentNameMr: string;
+  departmentName?: string;
+  departmentNameHi?: string;
+  descriptionMr?: string;
   description?: string;
   displayOrder?: number;
   isActive?: boolean;

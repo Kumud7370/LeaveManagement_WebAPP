@@ -158,20 +158,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
     const role = sessionStorage.getItem('RoleName') || '';
     this.menuItems = this.getRawMenuForRole(role);
 
-    console.log('=== SIDEBAR DEBUG ===');
-    console.log('1. Menu items built:', this.menuItems.length);
-    console.log('2. Lang service cache:', (this.langService as any).cache);
-    console.log('3. Lang service loaded:', (this.langService as any).loaded);
-    console.log('4. t(menu.dashboard):', this.langService.t('menu.dashboard'));
-
     this.apiClient.get<Record<string, string>>('Translation/flat?lang=mr').subscribe({
       next: (flat) => {
-        console.log('5. API response keys:', Object.keys(flat).length);
-        console.log('6. Sample key:', flat['menu.dashboard']);
         (this.langService as any).cache['mr'] = flat;
         (this.langService as any).loaded['mr'] = true;
         this.translateMenuItems();
-        console.log('7. After translate, first label:', this.menuItems[0]?.label);
         this.cdr.detectChanges();
       },
       error: (err) => {

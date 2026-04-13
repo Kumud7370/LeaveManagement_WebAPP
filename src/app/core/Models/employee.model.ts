@@ -32,7 +32,7 @@ export interface EmployeeResponseDto {
   lastNameHi?: string;
 
   // Computed full names
-  fullName: string;       
+  fullName: string;
   fullNameEn?: string;
   fullNameHi?: string;
 
@@ -46,8 +46,14 @@ export interface EmployeeResponseDto {
   address: Address;
   departmentId: string;
   departmentName?: string;
+  departmentNameMr?: string;
+  departmentNameEn?: string;
+  departmentNameHi?: string;
   designationId: string;
   designationName?: string;
+  designationNameMr?: string;
+  designationNameEn?: string;
+  designationNameHi?: string;
   managerId?: string;
   managerName?: string;
   dateOfJoining: Date;
@@ -220,7 +226,7 @@ export function createEmptyEmployee(): CreateEmployeeDto {
   return {
     employeeCode: '',
     firstNameMr: '', middleNameMr: '', lastNameMr: '',
-    firstName: '',   middleName: '',   lastName: '',
+    firstName: '', middleName: '', lastName: '',
     firstNameHi: '', middleNameHi: '', lastNameHi: '',
     email: '', phoneNumber: '', alternatePhoneNumber: '',
     dateOfBirth: new Date(),

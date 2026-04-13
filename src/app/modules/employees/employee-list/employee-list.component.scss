@@ -649,3 +649,210 @@
   from { transform: scale(0.92); opacity: 0; }
   to   { transform: scale(1);    opacity: 1; }
 }
+
+// ── AG Grid Dark Mode ─────────────────────────────────────────────────
+[data-theme="dark"] .el-grid-card {
+
+  ag-grid-angular,
+  .ag-theme-quartz {
+    --ag-background-color:               #1e2535;
+    --ag-foreground-color:               #e5e7eb;
+    --ag-border-color:                   #374151;
+    --ag-header-background-color:        #16213e;
+    --ag-header-foreground-color:        #d1d5db;
+    --ag-odd-row-background-color:       #1a2030;
+    --ag-row-hover-color:                #263044;
+    --ag-selected-row-background-color:  #1e3a5f;
+    --ag-input-focus-border-color:       #3b82f6;
+    --ag-secondary-foreground-color:     #9ca3af;
+    --ag-input-border-color:             #374151;
+    --ag-input-background-color:         #16213e;
+    --ag-menu-background-color:          #1e2535;
+    --ag-control-panel-background-color: #16213e;
+    --ag-chip-background-color:          #263044;
+  }
+
+  .ag-header-cell, .ag-header-group-cell {
+    background-color: #16213e !important;
+    color: #d1d5db !important;
+    border-color: #374151 !important;
+  }
+  .ag-header-cell-text { color: #d1d5db !important; }
+  .ag-icon              { color: #9ca3af !important; }
+
+  .ag-row {
+    background-color: #1e2535 !important;
+    border-color: #2d3748 !important;
+    color: #e5e7eb !important;
+  }
+  .ag-row.ag-row-odd { background-color: #1a2030 !important; }
+  .ag-row:hover      { background-color: #263044 !important; }
+
+  .ag-cell {
+    color: #e5e7eb !important;
+    border-color: #2d3748 !important;
+    span, div { color: inherit !important; }
+  }
+
+  .ag-floating-filter {
+    background-color: #16213e !important;
+    border-color: #374151 !important;
+  }
+
+  .ag-floating-filter-input input,
+  .ag-text-field-input,
+  input[class^="ag-"],
+  input[class*=" ag-"] {
+    background: #16213e !important;
+    color: #e5e7eb !important;
+    border-color: #374151 !important;
+  }
+
+  .ag-root-wrapper,
+  .ag-body-viewport,
+  .ag-center-cols-viewport,
+  .ag-center-cols-container {
+    background-color: #1e2535 !important;
+  }
+
+  .ag-menu {
+    background: #1e2535 !important;
+    border-color: #374151 !important;
+    color: #e5e7eb !important;
+  }
+  .ag-menu-option:hover { background: #263044 !important; }
+
+  // Action buttons — rgba hovers already work in dark
+  .btn-view:hover     { background: rgba(16,185,129,0.12) !important; }
+  .btn-edit:hover     { background: rgba(59,130,246,0.12) !important; }
+  .btn-toggle:hover   { background: rgba(99,102,241,0.12) !important; }
+  .btn-delete:hover   { background: rgba(239,68,68,0.12) !important; }
+  .btn-reassign:hover { background: rgba(139,92,246,0.12) !important; }
+  .btn-history:hover  { background: rgba(245,158,11,0.12) !important; }
+}
+
+// ── Rest of UI Dark Mode ──────────────────────────────────────────────
+[data-theme="dark"] {
+
+  .el-page-title { color: #93c5fd; }
+
+  // Stat cards
+  .el-stat-total    { background: #1e3a5f !important; border-color: #1d4ed8 !important; .el-stat-value { color: #93c5fd; } }
+  .el-stat-active   { background: #052e16 !important; border-color: #166534 !important; .el-stat-value { color: #86efac; } }
+  .el-stat-inactive { background: #2d0f0f !important; border-color: #7f1d1d !important; .el-stat-value { color: #fca5a5; } }
+  .el-stat-leave    { background: #2d2208 !important; border-color: #92400e !important; .el-stat-value { color: #fcd34d; } }
+  .el-stat-label    { color: #9ca3af !important; }
+
+  // Toolbar
+  .el-search-input {
+    background: #1e2535 !important;
+    color: #f1f5f9 !important;
+    border-color: #374151 !important;
+    &::placeholder { color: #4b5563 !important; }
+    &:focus { border-color: #3b82f6 !important; box-shadow: 0 0 0 3px rgba(59,130,246,0.15) !important; }
+  }
+
+  .el-toolbar-divider { background: #374151; }
+
+  .el-btn-primary   { background: #2563eb !important; border-color: #2563eb !important; }
+  .el-btn-clear     { background: #2d0f0f !important; color: #fca5a5 !important; border-color: #7f1d1d !important;
+                      &:hover { background: #450a0a !important; border-color: #ef4444 !important; } }
+  .el-btn-refresh   { background: #1e2535 !important; color: #cbd5e1 !important; border-color: #374151 !important;
+                      &:hover { background: #252838 !important; } }
+  .el-btn-export    { background: #1e3a5f !important; color: #93c5fd !important; border-color: #1d4ed8 !important;
+                      &:hover { background: #1e40af !important; } }
+  .el-btn-secondary { background: #1e2535 !important; color: #cbd5e1 !important; border-color: #374151 !important;
+                      &:hover { background: #252838 !important; } }
+  .el-btn-bulk-reassign { background: #2e1065 !important; color: #c4b5fd !important; border-color: #4c1d95 !important;
+                           &:hover { background: #3b0764 !important; } }
+
+  // Active filters
+  .el-filter-label  { color: #6b7280; }
+  .el-filter-badge  { background: #1e3a5f !important; color: #93c5fd !important; }
+
+  // Selection bar
+  .el-selection-bar {
+    background: #2e1065 !important;
+    border-color: #4c1d95 !important;
+    color: #c4b5fd !important;
+    .el-selection-clear {
+      border-color: #4c1d95 !important;
+      color: #c4b5fd !important;
+      &:hover { background: #3b0764 !important; }
+    }
+  }
+
+  // Grid card
+  .el-grid-card {
+    background: #1e2535 !important;
+    border-color: #2e3347 !important;
+  }
+
+  // Employee name cell in grid
+  .emp-name  { color: #e5e7eb !important; }
+  .emp-code  { color: #6b7280 !important; }
+
+  // Employment type badges — dark versions
+  .emp-type-full-time { background: rgba(59,130,246,0.25) !important;  color: #93c5fd !important; }
+  .emp-type-part-time { background: rgba(99,102,241,0.25) !important;  color: #c4b5fd !important; }
+  .emp-type-contract  { background: rgba(236,72,153,0.2) !important;   color: #f9a8d4 !important; }
+  .emp-type-intern    { background: rgba(245,158,11,0.2) !important;   color: #fcd34d !important; }
+  .emp-type-temp      { background: rgba(75,85,99,0.4) !important;     color: #9ca3af !important; }
+
+  // Status badges — dark versions
+  .emp-status-active     { background: rgba(22,163,74,0.25) !important;  color: #86efac !important; }
+  .emp-status-inactive   { background: rgba(185,28,28,0.3) !important;   color: #fca5a5 !important; }
+  .emp-status-leave      { background: rgba(217,119,6,0.25) !important;  color: #fcd34d !important; }
+  .emp-status-suspended  { background: rgba(236,72,153,0.2) !important;  color: #f9a8d4 !important; }
+  .emp-status-terminated { background: rgba(75,85,99,0.4) !important;    color: #9ca3af !important; }
+
+  // Search highlight
+  .search-highlight { background: #92400e !important; color: #fde68a !important; }
+
+  // Pagination
+  .el-pagination {
+    background: #16213e !important;
+    border-top-color: #2e3347 !important;
+  }
+  .el-pagination-text, .el-page-size label { color: #9ca3af !important; }
+
+  .el-page-size-select {
+    background-color: #1e2535 !important;
+    color: #f1f5f9 !important;
+    border-color: #374151 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 9L1 4h10z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 6px center !important;
+    background-size: 10px !important;
+  }
+
+  .el-pgbtn {
+    background: #1e2535 !important;
+    color: #cbd5e1 !important;
+    border-color: #374151 !important;
+    &:hover:not(:disabled) { background: #252838 !important; border-color: #4b5563 !important; }
+  }
+
+  // Modals
+  .el-modal-container {
+    background: #1e2535 !important;
+    border: 1px solid #2e3347;
+  }
+  .el-modal-close {
+    background: #1e2535 !important;
+    border-color: #374151 !important;
+    color: #9ca3af !important;
+    &:hover { background: #252838 !important; border-color: #3b82f6 !important; color: #60a5fa !important; }
+  }
+
+  // Reassign / History / Bulk modal inline styles override
+  // (these use hardcoded inline styles in the HTML — we target their parent containers)
+  .el-modal-container form {
+    select, textarea {
+      background: #16213e !important;
+      color: #f1f5f9 !important;
+      border-color: #374151 !important;
+    }
+    label { color: #cbd5e1 !important; }
+  }
+}
