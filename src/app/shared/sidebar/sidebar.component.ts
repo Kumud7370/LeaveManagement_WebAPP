@@ -113,8 +113,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
       })
     );
 
-    // Build menu AFTER lang$ subscription is registered,
-    // then ensure translations are loaded before resolving labels
     if (this.isBrowser) {
       this.setupMenuItems();
     }
@@ -221,6 +219,24 @@ export class SidebarComponent implements OnInit, OnDestroy {
     }
   }
 
+  get translatedRole(): string {
+  const role = sessionStorage.getItem('RoleName') || 'Guest';
+  const keyMap: Record<string, string> = {
+    'Admin':          'sidebar.role.admin',
+    'Tehsildar':      'sidebar.role.tehsildar',
+    'NayabTehsildar': 'sidebar.role.nayabTehsildar',
+    'Employee':       'sidebar.role.employee',
+    'Guest':          'sidebar.role.guest',
+  };
+  return this.langService.t(keyMap[role] ?? 'sidebar.role.guest');
+}
+
+get translatedStatus(): string {
+  return this.userProfile.isOnline
+    ? this.langService.t('sidebar.online')
+    : this.langService.t('sidebar.offline');
+}
+
 private translateMenuItems(): void {
   const resolve = (items: NavItem[]): NavItem[] => {
     return items.map(item => ({
@@ -232,7 +248,7 @@ private translateMenuItems(): void {
   this.menuItems = resolve(this.menuItems);
 }
 
-  // ── Computed labels for footer buttons ───────────────────────────
+
   get settingsLabel(): string { return this.langService.t('menu.settings'); }
   get pinLabel(): string {
     return this.isPinned
@@ -241,7 +257,7 @@ private translateMenuItems(): void {
   }
   get logoutLabel(): string { return this.langService.t('menu.logout'); }
 
-  // ── Navigation helpers ────────────────────────────────────────────
+ 
   private updateExpandedStates(): void {
     this.menuItems.forEach(item => {
       if (item.children) item.expanded = item.children.some(c => c.route && this.isActive(c.route));

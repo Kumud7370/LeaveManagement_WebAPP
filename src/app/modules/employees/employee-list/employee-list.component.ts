@@ -1,5 +1,5 @@
 import {
-  Component, CUSTOM_ELEMENTS_SCHEMA, ViewChild, OnInit, OnDestroy,
+  Component, CUSTOM_ELEMENTS_SCHEMA, ViewChild, OnInit, OnDestroy,OnChanges, SimpleChanges, Input, Output, EventEmitter,
   ElementRef, ChangeDetectorRef, ViewEncapsulation
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -365,6 +365,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
+  
 
   asSelect(t: EventTarget | null): HTMLSelectElement { return t as HTMLSelectElement; }
 
@@ -621,9 +622,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   closeDetailsModal(): void { this.showDetailsModal = false; this.selectedEmployeeId = null; this.cdr.detectChanges(); }
   onFormSuccess(): void { this.closeFormModal(); this.loadEmployees(); this.loadStats(); }
 
-  onEditFromDetails(employeeId: string): void {
-    this.closeDetailsModal(); this.formMode = 'edit'; this.selectedEmployeeId = employeeId; this.showFormModal = true; this.cdr.detectChanges();
-  }
+  // onEditFromDetails(employeeId: string): void {
+  //   this.closeDetailsModal(); this.formMode = 'edit'; this.selectedEmployeeId = employeeId; this.showFormModal = true; this.cdr.detectChanges();
+  // }
   onDeleteFromDetails(_id: string): void { this.closeDetailsModal(); this.loadEmployees(); this.loadStats(); }
 
   onOverlayClick(event: Event, modal: 'form' | 'details'): void {
@@ -631,7 +632,24 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   viewDetails(employee: EmployeeResponseDto): void { this.selectedEmployeeId = employee.id; this.showDetailsModal = true; this.cdr.detectChanges(); }
-  editDepartment(employee: EmployeeResponseDto): void { this.formMode = 'edit'; this.selectedEmployeeId = employee.id; this.showFormModal = true; this.cdr.detectChanges(); }
+ editDepartment(employee: EmployeeResponseDto): void { 
+  this.formMode = 'edit'; 
+  this.selectedEmployeeId = null;        // ← reset first
+  this.cdr.detectChanges();              // ← flush
+  this.selectedEmployeeId = employee.id; // ← then set
+  this.showFormModal = true; 
+  this.cdr.detectChanges(); 
+}
+
+onEditFromDetails(employeeId: string): void {
+  this.closeDetailsModal(); 
+  this.formMode = 'edit'; 
+  this.selectedEmployeeId = null;        // ← reset first
+  this.cdr.detectChanges();              // ← flush
+  this.selectedEmployeeId = employeeId; 
+  this.showFormModal = true; 
+  this.cdr.detectChanges();
+}
 
   async toggleStatus(employee: EmployeeResponseDto): Promise<void> {
     if (!employee?.id) return;

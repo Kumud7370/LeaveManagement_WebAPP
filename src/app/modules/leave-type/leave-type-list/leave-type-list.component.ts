@@ -96,27 +96,27 @@ export class LeaveTypeListComponent implements OnInit, OnDestroy {
     public langService: LanguageService
   ) { }
 
-ngOnInit(): void {
-  this.buildColumnDefs();
-  this.loadLeaveTypes();
-
-  this.langService.lang$.pipe(skip(1), takeUntil(this.destroy$)).subscribe(() => {
+  ngOnInit(): void {
     this.buildColumnDefs();
-    if (this.gridApi) this.gridApi.setGridOption('columnDefs', this.columnDefs);
-    this.cdr.detectChanges();
-  });
+    this.loadLeaveTypes();
 
-  const themeObserver = new MutationObserver(() => {
-    this.buildColumnDefs();
-    if (this.gridApi) {
-      this.gridApi.setGridOption('columnDefs', this.columnDefs);
-      this.gridApi.refreshCells({ force: true });
-    }
-  });
-  themeObserver.observe(document.documentElement, {
-    attributes: true, attributeFilter: ['data-theme']
-  });
-}
+    this.langService.lang$.pipe(skip(1), takeUntil(this.destroy$)).subscribe(() => {
+      this.buildColumnDefs();
+      if (this.gridApi) this.gridApi.setGridOption('columnDefs', this.columnDefs);
+      this.cdr.detectChanges();
+    });
+
+    const themeObserver = new MutationObserver(() => {
+      this.buildColumnDefs();
+      if (this.gridApi) {
+        this.gridApi.setGridOption('columnDefs', this.columnDefs);
+        this.gridApi.refreshCells({ force: true });
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme']
+    });
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -159,14 +159,25 @@ ngOnInit(): void {
         width: 200, minWidth: 160,
         cellStyle: { display: 'flex', alignItems: 'center' },
         cellRenderer: (p: any) => {
+          const lang = this.langService.currentLang;
+
+          let name = p.data?.name; // default English
+
+          if (lang === 'mr') {
+            name = p.data?.nameMr || name;
+          } else if (lang === 'hi') {
+            name = p.data?.nameHi || name;
+          }
+
           const color = p.data?.color || '#3b82f6';
           const code = p.data?.code || '';
+          console.log('LANG:', this.langService.currentLang, p.data);
+
           return `<div style="display:flex;align-items:center;gap:8px;height:100%;">
-    <span style="width:9px;height:9px;border-radius:50%;background:${color};
-      flex-shrink:0;display:inline-block;"></span>
-    <div style="display:flex;flex-direction:column;justify-content:center;gap:1px;">
-      <span style="font-weight:600;font-size:13px;color:inherit;line-height:1.2;">${p.value}</span>
-      <span style="font-size:11px;color:inherit;opacity:0.5;font-family:monospace;letter-spacing:0.3px;">${code}</span>
+    <span style="width:9px;height:9px;border-radius:50%;background:${color};"></span>
+    <div style="display:flex;flex-direction:column;">
+      <span style="font-weight:600;font-size:13px;">${name}</span>
+      <span style="font-size:11px;opacity:0.5;">${code}</span>
     </div>
   </div>`;
         }
@@ -183,105 +194,105 @@ ngOnInit(): void {
         }
       },
       {
-      headerName: t('lt.col.isPaidLeave'),
-      field: 'isPaidLeave',
-      width: 110, minWidth: 95,
-      cellStyle: { display: 'flex', alignItems: 'center' },
-      cellRenderer: (p: any) => p.value === true
-        ? `<span style="display:inline-flex;padding:2px 12px;
+        headerName: t('lt.col.isPaidLeave'),
+        field: 'isPaidLeave',
+        width: 110, minWidth: 95,
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: (p: any) => p.value === true
+          ? `<span style="display:inline-flex;padding:2px 12px;
             background:${isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7'};
             color:${isDark ? '#86efac' : '#15803d'};
             border-radius:9999px;font-size:12px;font-weight:600;">${t('lt.cell.paid')}</span>`
-        : `<span style="display:inline-flex;padding:2px 12px;
+          : `<span style="display:inline-flex;padding:2px 12px;
             background:${isDark ? 'rgba(217,119,6,0.25)' : '#fef3c7'};
             color:${isDark ? '#fcd34d' : '#92400e'};
             border-radius:9999px;font-size:12px;font-weight:600;">${t('lt.cell.unpaid')}</span>`
-    },
-    {
-      headerName: t('lt.col.maxDays'),
-      field: 'maxDaysPerYear',
-      width: 140, minWidth: 110,
-      cellStyle: { display: 'flex', alignItems: 'center' },
-      cellRenderer: (p: any) =>
-        `<span style="display:inline-flex;padding:2px 10px;
+      },
+      {
+        headerName: t('lt.col.maxDays'),
+        field: 'maxDaysPerYear',
+        width: 140, minWidth: 110,
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: (p: any) =>
+          `<span style="display:inline-flex;padding:2px 10px;
           background:${isDark ? 'rgba(59,130,246,0.3)' : 'rgba(59,130,246,0.15)'};
           color:${isDark ? '#93c5fd' : '#1d4ed8'};
           border-radius:9999px;font-size:12px;font-weight:600;">${p.value} ${t('lt.form.daysUnit')}</span>`
-    },
-    {
-      headerName: t('lt.col.carryForward'),
-      field: 'isCarryForward',
-      width: 115, minWidth: 100,
-      cellStyle: { display: 'flex', alignItems: 'center' },
-      cellRenderer: (p: any) => !p.value
-        ? `<span style="display:inline-flex;padding:2px 10px;
+      },
+      {
+        headerName: t('lt.col.carryForward'),
+        field: 'isCarryForward',
+        width: 115, minWidth: 100,
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: (p: any) => !p.value
+          ? `<span style="display:inline-flex;padding:2px 10px;
             background:${isDark ? 'rgba(75,85,99,0.4)' : '#f3f4f6'};
             color:${isDark ? '#9ca3af' : '#6b7280'};
             border-radius:9999px;font-size:12px;font-weight:500;">${t('lt.status.no')}</span>`
-        : `<span style="display:inline-flex;padding:2px 10px;
+          : `<span style="display:inline-flex;padding:2px 10px;
             background:${isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7'};
             color:${isDark ? '#86efac' : '#15803d'};
             border-radius:9999px;font-size:12px;font-weight:600;">${p.data?.maxCarryForwardDays} ${t('lt.form.daysUnit')}</span>`
-    },
-    {
-      headerName: t('lt.col.requiresApproval'),
-      field: 'requiresApproval',
-      width: 115, minWidth: 100,
-      cellStyle: { display: 'flex', alignItems: 'center' },
-      cellRenderer: (p: any) => p.value
-        ? `<span style="display:inline-flex;padding:2px 10px;
+      },
+      {
+        headerName: t('lt.col.requiresApproval'),
+        field: 'requiresApproval',
+        width: 115, minWidth: 100,
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: (p: any) => p.value
+          ? `<span style="display:inline-flex;padding:2px 10px;
             background:${isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7'};
             color:${isDark ? '#86efac' : '#15803d'};
             border-radius:9999px;font-size:12px;font-weight:600;">${t('lt.cell.required')}</span>`
-        : `<span style="display:inline-flex;padding:2px 10px;
+          : `<span style="display:inline-flex;padding:2px 10px;
             background:${isDark ? 'rgba(75,85,99,0.4)' : '#f3f4f6'};
             color:${isDark ? '#9ca3af' : '#6b7280'};
             border-radius:9999px;font-size:12px;font-weight:500;">${t('lt.cell.auto')}</span>`
-    },
-    {
-      headerName: t('lt.col.requiresDocument'),
-      field: 'requiresDocument',
-      width: 115, minWidth: 100,
-      cellStyle: { display: 'flex', alignItems: 'center' },
-      cellRenderer: (p: any) => p.value
-        ? `<span style="display:inline-flex;padding:2px 10px;
+      },
+      {
+        headerName: t('lt.col.requiresDocument'),
+        field: 'requiresDocument',
+        width: 115, minWidth: 100,
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: (p: any) => p.value
+          ? `<span style="display:inline-flex;padding:2px 10px;
             background:${isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7'};
             color:${isDark ? '#86efac' : '#15803d'};
             border-radius:9999px;font-size:12px;font-weight:600;">${t('lt.cell.required')}</span>`
-        : `<span style="display:inline-flex;padding:2px 10px;
+          : `<span style="display:inline-flex;padding:2px 10px;
             background:${isDark ? 'rgba(133,77,14,0.3)' : '#fef9c3'};
             color:${isDark ? '#fde68a' : '#854d0e'};
             border-radius:9999px;font-size:12px;font-weight:500;">${t('lt.cell.optional')}</span>`
-    },
-    {
-      headerName: t('lt.col.noticeDays'),
-      field: 'minimumNoticeDays',
-      width: 115, minWidth: 100,
-      cellStyle: { display: 'flex', alignItems: 'center' },
-      cellRenderer: (p: any) => p.value > 0
-        ? `<span style="display:inline-flex;padding:2px 10px;
+      },
+      {
+        headerName: t('lt.col.noticeDays'),
+        field: 'minimumNoticeDays',
+        width: 115, minWidth: 100,
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: (p: any) => p.value > 0
+          ? `<span style="display:inline-flex;padding:2px 10px;
             background:${isDark ? 'rgba(59,130,246,0.3)' : 'rgba(59,130,246,0.15)'};
             color:${isDark ? '#93c5fd' : '#1d4ed8'};
             border-radius:9999px;font-size:12px;font-weight:600;">${p.value} ${t('lt.form.daysUnit')}</span>`
-        : `<span style="opacity:0.4;font-size:13px;">${t('lt.cell.none')}</span>`
-    },
-    {
-      headerName: t('lt.col.status'),
-      field: 'isActive',
-      width: 105, minWidth: 90,
-      cellStyle: { display: 'flex', alignItems: 'center' },
-      cellRenderer: (p: any) => p.value
-        ? `<span style="display:inline-flex;padding:2px 12px;
+          : `<span style="opacity:0.4;font-size:13px;">${t('lt.cell.none')}</span>`
+      },
+      {
+        headerName: t('lt.col.status'),
+        field: 'isActive',
+        width: 105, minWidth: 90,
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: (p: any) => p.value
+          ? `<span style="display:inline-flex;padding:2px 12px;
             background:${isDark ? 'rgba(22,163,74,0.25)' : '#dcfce7'};
             color:${isDark ? '#86efac' : '#15803d'};
             border-radius:9999px;font-size:12px;font-weight:600;">${t('lt.status.active')}</span>`
-        : `<span style="display:inline-flex;padding:2px 12px;
+          : `<span style="display:inline-flex;padding:2px 12px;
             background:${isDark ? 'rgba(185,28,28,0.3)' : '#fee2e2'};
             color:${isDark ? '#fca5a5' : '#b91c1c'};
             border-radius:9999px;font-size:12px;font-weight:600;">${t('lt.status.inactive')}</span>`
-    }
-  ];
-}
+      }
+    ];
+  }
 
   @HostListener('window:resize')
   onWindowResize(): void { this.scheduleSizeColumnsToFit(320); }

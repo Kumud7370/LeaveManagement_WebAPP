@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -39,33 +39,32 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
   isDepartmentsLoading = false;
   isDesignationsLoading = false;
 
-  // ── Translated option lists — rebuilt when language changes ──────────────
   get genderOptions() {
     return [
-      { value: Gender.Male, label: this.langService.t('employee.gender.male') },
-      { value: Gender.Female, label: this.langService.t('employee.gender.female') },
-      { value: Gender.Other, label: this.langService.t('employee.gender.other') }
+      { value: 'Male', label: this.langService.t('employee.gender.male') },
+      { value: 'Female', label: this.langService.t('employee.gender.female') },
+      { value: 'Other', label: this.langService.t('employee.gender.other') },
     ];
   }
 
   get employmentTypeOptions() {
     return [
-      { value: EmploymentType.FullTime, label: this.langService.t('employee.empType.fullTime') },
-      { value: EmploymentType.PartTime, label: this.langService.t('employee.empType.partTime') },
-      { value: EmploymentType.Contract, label: this.langService.t('employee.empType.contract') },
-      { value: EmploymentType.Intern, label: this.langService.t('employee.empType.intern') },
-      { value: EmploymentType.Temporary, label: this.langService.t('employee.empType.temporary') }
+      { value: 'FullTime', label: this.langService.t('employee.empType.fullTime') },
+      { value: 'PartTime', label: this.langService.t('employee.empType.partTime') },
+      { value: 'Contract', label: this.langService.t('employee.empType.contract') },
+      { value: 'Intern', label: this.langService.t('employee.empType.intern') },
+      { value: 'Temporary', label: this.langService.t('employee.empType.temporary') },
     ];
   }
 
   get employeeStatusOptions() {
     return [
-      { value: EmployeeStatus.Active, label: this.langService.t('employee.status.active') },
-      { value: EmployeeStatus.Inactive, label: this.langService.t('employee.status.inactive') },
-      { value: EmployeeStatus.OnLeave, label: this.langService.t('employee.status.onLeave') },
-      { value: EmployeeStatus.Suspended, label: this.langService.t('employee.status.suspended') },
-      { value: EmployeeStatus.Terminated, label: this.langService.t('employee.status.terminated') },
-      { value: EmployeeStatus.Resigned, label: this.langService.t('empform.status.resigned') }
+      { value: 'Active', label: this.langService.t('employee.status.active') },
+      { value: 'Inactive', label: this.langService.t('employee.status.inactive') },
+      { value: 'OnLeave', label: this.langService.t('employee.status.onLeave') },
+      { value: 'Suspended', label: this.langService.t('employee.status.suspended') },
+      { value: 'Terminated', label: this.langService.t('employee.status.terminated') },
+      { value: 'Resigned', label: this.langService.t('empform.status.resigned') },
     ];
   }
 
@@ -83,12 +82,9 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadDepartments();
-    // this.loadDesignations();
 
-    if (this.isModal && this.employeeId) {
-      this.isEditMode = true;
-      this.loadEmployeeData();
-    } else if (!this.isModal) {
+    // Only handle route-based (non-modal) edit here
+    if (!this.isModal) {
       this.route.params.pipe(takeUntil(this.destroy$)).subscribe(params => {
         if (params['id']) {
           this.isEditMode = true;
@@ -101,27 +97,39 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['employeeId'] && changes['employeeId'].currentValue && this.isModal) {
+      this.isEditMode = true;
+      this.employeeForm.reset({
+        gender: 'Male',
+        employmentType: 'FullTime',
+        employeeStatus: 'Active'
+      });
+      this.loadEmployeeData();
+    }
+  }
+
   onDepartmentChange(departmentId: string): void {
-  this.designations = [];
-  this.employeeForm.get('designationId')?.setValue('');
-  
-  if (!departmentId) return;
-  
-  this.isDesignationsLoading = true;
-  this.designationService.getDesignationsByDepartment(departmentId)
-    .pipe(takeUntil(this.destroy$))
-    .subscribe({
-      next: (response: any) => {
-        const raw = this.extractArray(response);
-        this.designations = raw.map((d: any) => ({
-          id: d.designationId ?? d.id,
-          name: d.designationNameMr || d.designationName || d.name
-        }));
-        this.isDesignationsLoading = false;
-      },
-      error: () => { this.isDesignationsLoading = false; }
-    });
-}
+    this.designations = [];
+    this.employeeForm.get('designationId')?.setValue('');
+
+    if (!departmentId) return;
+
+    this.isDesignationsLoading = true;
+    this.designationService.getDesignationsByDepartment(departmentId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          const raw = this.extractArray(response);
+          this.designations = raw.map((d: any) => ({
+            id: d.designationId ?? d.id,
+            name: d.designationNameMr || d.designationName || d.name
+          }));
+          this.isDesignationsLoading = false;
+        },
+        error: () => { this.isDesignationsLoading = false; }
+      });
+  }
 
   private loadDepartments(): void {
     this.isDepartmentsLoading = true;
@@ -170,7 +178,7 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
       middleName: ['', Validators.maxLength(50)],
       lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
       dateOfBirth: ['', Validators.required],
-      gender: [Gender.Male, Validators.required],
+      gender: ['Male', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?[1-9]\d{1,14}$/)]],
       alternatePhoneNumber: ['', Validators.pattern(/^\+?[1-9]\d{1,14}$/)],
@@ -184,8 +192,8 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
       managerId: [''],
       dateOfJoining: ['', Validators.required],
       dateOfLeaving: [''],
-      employmentType: [EmploymentType.FullTime, Validators.required],
-      employeeStatus: [EmployeeStatus.Active, Validators.required],
+      employmentType: ['FullTime', Validators.required],
+      employeeStatus: ['Active', Validators.required],
       profileImageUrl: [''],
       biometricId: ['']
     });
@@ -196,9 +204,9 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.employeeService.getEmployeeById(this.employeeId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (employee) => {
-        this.populateForm(employee);
-        this.isLoading = false;
+        this.populateForm(employee);           // ← patch FIRST
         this.employeeForm.get('employeeCode')?.disable();
+        this.isLoading = false;                // ← show form AFTER patch
       },
       error: () => {
         this.isLoading = false;
@@ -208,14 +216,44 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadDesignationsForEdit(departmentId: string, designationId: string): void {
+    this.designations = [];
+    this.isDesignationsLoading = true;
+
+    this.designationService.getDesignationsByDepartment(departmentId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          const raw = this.extractArray(response);
+          this.designations = raw.map((d: any) => ({
+            id: d.designationId ?? d.id,
+            name: d.designationNameMr || d.designationName || d.name
+          }));
+          this.isDesignationsLoading = false;
+          // Patch designationId only after options exist in the list
+          this.employeeForm.patchValue({ designationId: designationId });
+        },
+        error: () => { this.isDesignationsLoading = false; }
+      });
+  }
+
   private populateForm(employee: EmployeeResponseDto): void {
+    console.log('DEBUG:', {
+      employeeStatus: employee.employeeStatus,
+      employeeStatusName: employee.employeeStatusName,
+      employmentType: employee.employmentType,
+      employmentTypeName: employee.employmentTypeName,
+      gender: employee.gender,
+      genderName: employee.genderName,
+    });
+
     this.employeeForm.patchValue({
       employeeCode: employee.employeeCode,
       firstName: employee.firstName,
       middleName: employee.middleName,
       lastName: employee.lastName,
       dateOfBirth: this.formatDateForInput(employee.dateOfBirth),
-      gender: employee.gender,
+      gender: employee.genderName,
       email: employee.email,
       phoneNumber: employee.phoneNumber,
       alternatePhoneNumber: employee.alternatePhoneNumber,
@@ -225,18 +263,19 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
       country: employee.address?.country || '',
       postalCode: employee.address?.postalCode || '',
       departmentId: employee.departmentId,
-      designationId: employee.designationId,
       managerId: employee.managerId,
       dateOfJoining: this.formatDateForInput(employee.dateOfJoining),
-      dateOfLeaving: employee.dateOfLeaving ? this.formatDateForInput(employee.dateOfLeaving) : '',
-      employmentType: employee.employmentType,
-      employeeStatus: employee.employeeStatus,
+      dateOfLeaving: employee.dateOfLeaving
+        ? this.formatDateForInput(employee.dateOfLeaving) : '',
+      employmentType: employee.employmentTypeName,   // direct string: "FullTime", "PartTime"
+      employeeStatus: employee.employeeStatusName,
       profileImageUrl: employee.profileImageUrl,
-      biometricId: employee.biometricId
+      biometricId: employee.biometricId,
     });
+
     if (employee.departmentId) {
-    this.onDepartmentChange(employee.departmentId);
-  }
+      this.loadDesignationsForEdit(employee.departmentId, employee.designationId);
+    }
   }
 
   private toEnumString<T extends object>(enumObj: T, value: any): string {

@@ -9,7 +9,7 @@ const routes: Routes = [
   { 
     path: '', 
     component: DepartmentListComponent,
-    data: { breadcrumb: 'Departments' }
+    data: { breadcrumb: 'nav.departments' }
   },
   { 
     path: ':id', 

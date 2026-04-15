@@ -480,3 +480,26 @@
 }
 
 [data-theme="dark"] .settings-dropdown-divider { background: #252838; }
+
+[data-theme="dark"] {
+  .main-header {
+    background-color: #16213e !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .menu-toggle {
+    background: #1e2535;
+    color: #93c5fd;
+    &:hover { background: #252838; }
+  }
+
+  .breadcrumb {
+    color: #9ca3af;
+  }
+
+  .action-button {
+    background: #1e2535;
+    color: #93c5fd;
+    &:hover { background: #252838; color: #60a5fa; }
+  }
+}

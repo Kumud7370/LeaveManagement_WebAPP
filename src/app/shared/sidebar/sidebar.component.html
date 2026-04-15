@@ -1,13 +1,7 @@
-<div 
-  class="sidebar" 
-  [class.blurred]="isBlurred"
-  (mouseenter)="onSidebarPointerEnter()" 
-  (mouseleave)="onSidebarPointerLeave()"
-  [class.expanded]="isExpanded" 
-  [class.mobile]="isMobile" 
-  [class.collapsed]="!isExpanded"
-  [class.pinned]="isPinned">
-  
+<div class="sidebar" [class.blurred]="isBlurred" (mouseenter)="onSidebarPointerEnter()"
+  (mouseleave)="onSidebarPointerLeave()" [class.expanded]="isExpanded" [class.mobile]="isMobile"
+  [class.collapsed]="!isExpanded" [class.pinned]="isPinned">
+
   <!-- Logo Section -->
   <div class="sidebar-header">
     <div class="logo-container">
@@ -29,8 +23,8 @@
     </div>
     <div class="user-info">
       <h3 class="user-name">{{ userProfile.name }}</h3>
-      <p class="user-role">{{ userProfile.role }}</p>
-      <span class="user-status">{{ userProfile.isOnline ? 'Online' : 'Offline' }}</span>
+      <p class="user-role">{{ translatedRole }}</p>
+      <span class="user-status">{{ translatedStatus }}</span>
     </div>
   </div>
 
@@ -41,23 +35,19 @@
       <div class="status-indicator" [class.online]="userProfile.isOnline"></div>
     </div>
     <div class="user-tooltip">
-      <strong>{{ userProfile.name }}</strong><br>
-      <small>{{ userProfile.role }}</small>
-    </div>
+  <strong>{{ userProfile.name }}</strong><br>
+  <small>{{ translatedRole }}</small>
+</div>
   </div>
 
   <!-- Navigation Section -->
   <nav class="sidebar-nav">
     <ul class="nav-list">
       <li *ngFor="let item of menuItems; trackBy: trackByRoute" class="nav-item">
-        
+
         <!-- Simple Menu Item (No Children) -->
-        <a 
-          *ngIf="!item.children" 
-          (click)="navigateTo(item.route!)" 
-          class="nav-link"
-          [class.active]="isActive(item.route!)" 
-          [matTooltip]="!isExpanded && !isMobile ? item.label : null"
+        <a *ngIf="!item.children" (click)="navigateTo(item.route!)" class="nav-link"
+          [class.active]="isActive(item.route!)" [matTooltip]="!isExpanded && !isMobile ? item.label : null"
           matTooltipPosition="right">
           <i [class]="item.icon"></i>
           <span *ngIf="isExpanded">{{ item.label }}</span>
@@ -65,32 +55,20 @@
         </a>
 
         <!-- Parent Menu Item (With Children) -->
-        <a 
-          *ngIf="item.children" 
-          (click)="toggleSubmenu(item)" 
-          class="nav-link parent-link"
-          [class.active]="isParentActive(item)" 
-          [class.expanded]="item.expanded"
-          [matTooltip]="!isExpanded && !isMobile ? item.label : null"
-          matTooltipPosition="right">
+        <a *ngIf="item.children" (click)="toggleSubmenu(item)" class="nav-link parent-link"
+          [class.active]="isParentActive(item)" [class.expanded]="item.expanded"
+          [matTooltip]="!isExpanded && !isMobile ? item.label : null" matTooltipPosition="right">
           <i [class]="item.icon"></i>
           <span *ngIf="isExpanded">{{ item.label }}</span>
-          <i 
-            *ngIf="isExpanded && item.children" 
-            class="fas fa-chevron-down submenu-arrow"
+          <i *ngIf="isExpanded && item.children" class="fas fa-chevron-down submenu-arrow"
             [class.rotated]="item.expanded"></i>
         </a>
 
         <!-- Submenu Items -->
-        <ul 
-          *ngIf="item.children && isExpanded" 
-          class="submenu"
+        <ul *ngIf="item.children && isExpanded" class="submenu"
           [@expandCollapse]="item.expanded ? 'expanded' : 'collapsed'">
           <li *ngFor="let child of item.children" class="submenu-item">
-            <a 
-              (click)="navigateTo(child.route!)" 
-              class="submenu-link" 
-              [class.active]="isActive(child.route!)">
+            <a (click)="navigateTo(child.route!)" class="submenu-link" [class.active]="isActive(child.route!)">
               <i [class]="child.icon"></i>
               <span>{{ child.label }}</span>
             </a>
@@ -121,28 +99,18 @@
 
   <!-- Footer Collapsed - Show Pin Button -->
   <div *ngIf="!isExpanded && !isMobile" class="sidebar-footer-collapsed">
-    <button 
-      class="footer-btn-icon pin-btn-collapsed" 
-      (click)="togglePin()"
-      [matTooltip]="pinLabel"
+    <button class="footer-btn-icon pin-btn-collapsed" (click)="togglePin()" [matTooltip]="pinLabel"
       matTooltipPosition="right">
       <i class="fas" [class.fa-chevron-right]="!isPinned" [class.fa-chevron-left]="isPinned"></i>
     </button>
   </div>
 
   <!-- Mobile Close Button -->
-  <button 
-    *ngIf="isMobile && isExpanded" 
-    class="mobile-close" 
-    (click)="toggleSidebar()"
-    [@fadeInOut]="'in'"
+  <button *ngIf="isMobile && isExpanded" class="mobile-close" (click)="toggleSidebar()" [@fadeInOut]="'in'"
     aria-label="Close sidebar">
     <i class="fas fa-times"></i>
   </button>
 </div>
 
 <!-- Mobile Overlay -->
-<div 
-  *ngIf="isMobile && isExpanded" 
-  class="sidebar-overlay" 
-  (click)="toggleSidebar()"></div>
+<div *ngIf="isMobile && isExpanded" class="sidebar-overlay" (click)="toggleSidebar()"></div>

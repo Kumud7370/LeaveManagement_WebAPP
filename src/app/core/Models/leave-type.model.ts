@@ -23,6 +23,8 @@ export interface LeaveType {
 export interface CreateLeaveTypeDto {
   name: string;
   code: string;
+  nameMr?: string;  
+  nameHi?: string;
   description: string;
   maxDaysPerYear: number;
   isCarryForward: boolean;
@@ -38,6 +40,8 @@ export interface CreateLeaveTypeDto {
 export interface UpdateLeaveTypeDto {
   name?: string;
   code?: string;
+  nameMr?: string;   
+  nameHi?: string;
   description?: string;
   maxDaysPerYear?: number;
   isCarryForward?: boolean;

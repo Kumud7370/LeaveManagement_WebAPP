@@ -14,7 +14,8 @@
       <div class="ed-identity">
 
         <div class="ed-avatar-wrap">
-          <img *ngIf="employee.profileImageUrl" [src]="employee.profileImageUrl" [alt]="getDisplayName()" class="ed-avatar-img" />
+          <img *ngIf="employee.profileImageUrl" [src]="employee.profileImageUrl" [alt]="getDisplayName()"
+            class="ed-avatar-img" />
           <div *ngIf="!employee.profileImageUrl" class="ed-avatar-placeholder">
             {{ employee.firstNameMr.charAt(0) }}{{ employee.lastNameMr.charAt(0) }}
           </div>
@@ -25,12 +26,9 @@
           <h2 class="ed-name">{{ getDisplayName() }}</h2>
 
           <!-- Language name badges — strip any accidental "EN: " / "HI: " prefixes -->
-          <div class="ed-name-langs" *ngIf="employee.fullNameEn || employee.fullNameHi">
-            <span *ngIf="employee.fullNameEn" class="ed-lang-badge ed-lang-en">
-              EN: {{ employee.fullNameEn | slice:4 }}
-            </span>
-            <span *ngIf="employee.fullNameHi" class="ed-lang-badge ed-lang-hi">
-              HI: {{ employee.fullNameHi | slice:4 }}
+          <div class="ed-name-langs" *ngIf="getAltNames().length > 0">
+            <span *ngFor="let n of getAltNames()" class="ed-lang-badge" [ngClass]="n.cls">
+              {{ n.label }}: {{ n.value }}
             </span>
           </div>
 
@@ -53,26 +51,30 @@
         </div>
 
         <div class="ed-header-actions">
-          <button class="ed-icon-btn ed-icon-print"    (click)="printEmployeeDetails()" [title]="langService.t('empdetail.action.print')">    <i class="fas fa-print"></i>    </button>
-          <button class="ed-icon-btn ed-icon-download" (click)="downloadEmployeeCard()" [title]="langService.t('empdetail.action.download')"> <i class="fas fa-download"></i> </button>
-          <button class="ed-icon-btn ed-icon-edit"     (click)="editEmployee()"         [title]="langService.t('empdetail.action.edit')">     <i class="fas fa-edit"></i>     </button>
-          <button class="ed-icon-btn ed-icon-delete"   (click)="deleteEmployee()"       [title]="langService.t('empdetail.action.delete')">   <i class="fas fa-trash"></i>    </button>
+          <button class="ed-icon-btn ed-icon-print" (click)="printEmployeeDetails()"
+            [title]="langService.t('empdetail.action.print')"> <i class="fas fa-print"></i> </button>
+          <button class="ed-icon-btn ed-icon-download" (click)="downloadEmployeeCard()"
+            [title]="langService.t('empdetail.action.download')"> <i class="fas fa-download"></i> </button>
+          <button class="ed-icon-btn ed-icon-edit" (click)="editEmployee()"
+            [title]="langService.t('empdetail.action.edit')"> <i class="fas fa-edit"></i> </button>
+          <button class="ed-icon-btn ed-icon-delete" (click)="deleteEmployee()"
+            [title]="langService.t('empdetail.action.delete')"> <i class="fas fa-trash"></i> </button>
         </div>
 
       </div>
 
       <!-- Tab bar -->
       <div class="ed-tabs">
-        <button class="ed-tab" [class.ed-tab--active]="activeTab === 'personal'"  (click)="setTab('personal')">
+        <button class="ed-tab" [class.ed-tab--active]="activeTab === 'personal'" (click)="setTab('personal')">
           <i class="fas fa-user"></i> {{ langService.t('empdetail.tab.personal') }}
         </button>
-        <button class="ed-tab" [class.ed-tab--active]="activeTab === 'contact'"   (click)="setTab('contact')">
+        <button class="ed-tab" [class.ed-tab--active]="activeTab === 'contact'" (click)="setTab('contact')">
           <i class="fas fa-address-book"></i> {{ langService.t('empdetail.tab.contact') }}
         </button>
-        <button class="ed-tab" [class.ed-tab--active]="activeTab === 'timeline'"  (click)="setTab('timeline')">
+        <button class="ed-tab" [class.ed-tab--active]="activeTab === 'timeline'" (click)="setTab('timeline')">
           <i class="fas fa-calendar-alt"></i> {{ langService.t('empdetail.tab.timeline') }}
         </button>
-        <button class="ed-tab" [class.ed-tab--active]="activeTab === 'actions'"   (click)="setTab('actions')">
+        <button class="ed-tab" [class.ed-tab--active]="activeTab === 'actions'" (click)="setTab('actions')">
           <i class="fas fa-tasks"></i> {{ langService.t('empdetail.tab.actions') }}
         </button>
       </div>
@@ -95,7 +97,8 @@
 
             <div class="ed-row">
               <span class="ed-lbl">{{ langService.t('empdetail.lbl.nameMr') }}</span>
-              <span class="ed-val">{{ employee.firstNameMr }} {{ employee.middleNameMr }} {{ employee.lastNameMr }}</span>
+              <span class="ed-val">{{ employee.firstNameMr }} {{ employee.middleNameMr }} {{ employee.lastNameMr
+                }}</span>
             </div>
 
             <div class="ed-row" *ngIf="employee.firstName && employee.lastName">
@@ -105,7 +108,8 @@
 
             <div class="ed-row" *ngIf="employee.firstNameHi && employee.lastNameHi">
               <span class="ed-lbl">{{ langService.t('empdetail.lbl.nameHi') }}</span>
-              <span class="ed-val">{{ employee.firstNameHi }} {{ employee.middleNameHi }} {{ employee.lastNameHi }}</span>
+              <span class="ed-val">{{ employee.firstNameHi }} {{ employee.middleNameHi }} {{ employee.lastNameHi
+                }}</span>
             </div>
 
             <div class="ed-row">
@@ -120,7 +124,8 @@
 
             <div class="ed-row">
               <span class="ed-lbl">{{ langService.t('empdetail.lbl.gender') }}</span>
-              <span class="ed-val"><i [class]="getGenderIcon(employee.gender)"></i>&nbsp;{{ employee.genderName }}</span>
+              <span class="ed-val"><i [class]="getGenderIcon(employee.gender)"></i>&nbsp;{{ employee.genderName
+                }}</span>
             </div>
 
           </div>
@@ -330,26 +335,22 @@
 
             <div class="ed-actions-grid">
 
-              <button class="ed-action-btn ed-action-btn--success"
-                (click)="changeStatus(EmployeeStatus.Active)"
+              <button class="ed-action-btn ed-action-btn--success" (click)="changeStatus(EmployeeStatus.Active)"
                 [disabled]="employee.employeeStatus === EmployeeStatus.Active">
                 <i class="fas fa-check-circle"></i> {{ langService.t('empdetail.status.activate') }}
               </button>
 
-              <button class="ed-action-btn ed-action-btn--info"
-                (click)="changeStatus(EmployeeStatus.OnLeave)"
+              <button class="ed-action-btn ed-action-btn--info" (click)="changeStatus(EmployeeStatus.OnLeave)"
                 [disabled]="employee.employeeStatus === EmployeeStatus.OnLeave">
                 <i class="fas fa-plane"></i> {{ langService.t('empdetail.status.onLeave') }}
               </button>
 
-              <button class="ed-action-btn ed-action-btn--secondary"
-                (click)="changeStatus(EmployeeStatus.Inactive)"
+              <button class="ed-action-btn ed-action-btn--secondary" (click)="changeStatus(EmployeeStatus.Inactive)"
                 [disabled]="employee.employeeStatus === EmployeeStatus.Inactive">
                 <i class="fas fa-pause-circle"></i> {{ langService.t('empdetail.status.inactive') }}
               </button>
 
-              <button class="ed-action-btn ed-action-btn--danger"
-                (click)="changeStatus(EmployeeStatus.Suspended)"
+              <button class="ed-action-btn ed-action-btn--danger" (click)="changeStatus(EmployeeStatus.Suspended)"
                 [disabled]="employee.employeeStatus === EmployeeStatus.Suspended">
                 <i class="fas fa-ban"></i> {{ langService.t('empdetail.status.suspend') }}
               </button>

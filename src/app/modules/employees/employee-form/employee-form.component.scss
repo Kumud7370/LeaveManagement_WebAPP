@@ -141,7 +141,7 @@
 
         .form-row {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
           gap: 1.25rem;
           margin-bottom: 1.25rem;
 
@@ -207,6 +207,17 @@
               background-size: 11px;
               padding-right: 36px;
               cursor: pointer;
+
+
+              height: auto;
+              min-height: 46px;
+              white-space: normal;
+              word-break: break-word;
+
+              option {
+                white-space: normal;
+                word-break: break-word;
+              }
             }
 
             .error-message {
@@ -419,51 +430,71 @@
   .employee-form-container {
     background: #131b2e;
 
-    &.modal-form { background: transparent; }
+    &.modal-form {
+      background: transparent;
+    }
   }
 
   // Form header card
   .form-header {
     background: #1e2535 !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
 
     .btn-back {
       background: #263044 !important;
       border-color: #374151 !important;
       color: #cbd5e1 !important;
-      &:hover { background: #2e3a4e !important; }
+
+      &:hover {
+        background: #2e3a4e !important;
+      }
     }
 
     .form-title {
       color: #f1f5f9 !important;
-      i { color: #00ffcc; }
+
+      i {
+        color: #00ffcc;
+      }
     }
   }
 
   // Loading
   .loading-overlay {
     background: #1e2535 !important;
-    .spinner { border-color: #2e3347; border-top-color: #1a2a6c; }
-    p { color: #6b7280; }
+
+    .spinner {
+      border-color: #2e3347;
+      border-top-color: #1a2a6c;
+    }
+
+    p {
+      color: #6b7280;
+    }
   }
 
   // Form sections
   .form-section {
     background: #1e2535 !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
 
     .section-header {
-      background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(99,102,241,0.08)) !important;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(99, 102, 241, 0.08)) !important;
       border-bottom-color: #2e3347 !important;
 
       h2 {
         color: #e5e7eb !important;
-        i { color: #00ffcc; }
+
+        i {
+          color: #00ffcc;
+        }
       }
     }
 
     .section-body .form-group {
-      label { color: #cbd5e1 !important; }
+      label {
+        color: #cbd5e1 !important;
+      }
 
       .form-control {
         background: #16213e !important;
@@ -472,10 +503,16 @@
 
         &:focus {
           border-color: #00ffcc !important;
-          box-shadow: 0 0 0 3px rgba(0,255,204,0.1) !important;
+          box-shadow: 0 0 0 3px rgba(0, 255, 204, 0.1) !important;
         }
-        &::placeholder { color: #4b5563 !important; }
-        &.invalid { border-color: #7f1d1d !important; }
+
+        &::placeholder {
+          color: #4b5563 !important;
+        }
+
+        &.invalid {
+          border-color: #7f1d1d !important;
+        }
       }
 
       select.form-control {
@@ -484,22 +521,34 @@
         background-repeat: no-repeat !important;
         background-position: right 12px center !important;
         background-size: 11px !important;
-        option { background: #1e2535; color: #f1f5f9; }
+        height: auto !important;
+        min-height: 46px !important;
+        white-space: normal !important;
+
+        option {
+          background: #1e2535;
+          color: #f1f5f9;
+        }
       }
 
-      .error-message { color: #fca5a5 !important; }
+      .error-message {
+        color: #fca5a5 !important;
+      }
     }
   }
 
   // Form actions bar
   .form-actions {
     background: #1e2535 !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
 
     .btn-secondary {
       background: #374151 !important;
       color: #e5e7eb !important;
-      &:hover:not(:disabled) { background: #4b5563 !important; }
+
+      &:hover:not(:disabled) {
+        background: #4b5563 !important;
+      }
     }
   }
 }

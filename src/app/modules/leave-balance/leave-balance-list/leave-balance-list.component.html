@@ -33,31 +33,43 @@
 
   <!-- ── Toolbar ───────────────────────────────────────────────────── -->
   <div class="lb-toolbar">
-    <select class="lb-year-select" [(ngModel)]="selectedYear" (change)="onYearChange()">
-      <option *ngFor="let y of yearOptions" [value]="y">{{ y }}</option>
-    </select>
-    <div class="lb-toolbar-btns">
-      <button class="lb-btn lb-btn-clear" (click)="clearFilters()">
-        {{ langService.t('common.clear') }}
-      </button>
-      <button class="lb-btn lb-btn-refresh" (click)="loadBalances()">
-        <i class="bi bi-arrow-clockwise"></i> {{ langService.t('common.refresh') }}
-      </button>
-      <div class="lb-toolbar-divider"></div>
-      <button class="lb-btn lb-btn-export" (click)="exportToExcel()">
-        <i class="bi bi-download"></i> {{ langService.t('common.export') }}
-      </button>
-      <button class="lb-btn lb-btn-init" (click)="initializeEmployee()">
-        <i class="bi bi-person-plus"></i> {{ langService.t('lb.btn.initEmployee') }}
-      </button>
-      <button class="lb-btn lb-btn-collective" (click)="openCollectiveModal()">
-        <i class="bi bi-people-fill"></i> {{ langService.t('lb.btn.collective') }}
-      </button>
-      <div class="lb-toolbar-divider"></div>
-      <button class="lb-btn lb-btn-add" (click)="createBalance()">
-        <i class="bi bi-plus-lg"></i> {{ langService.t('lb.btn.add') }}
-      </button>
-    </div>
+   <div class="lb-search-wrap">
+  <i class="bi bi-search lb-search-icon"></i>
+  <input
+    class="lb-search-input"
+    type="text"
+    [(ngModel)]="searchTerm"
+    (ngModelChange)="onSearchChange()"
+    [placeholder]="langService.t('lb.search.placeholder')"
+  />
+  <button *ngIf="searchTerm" class="lb-search-clear" (click)="clearSearch()" type="button">
+    <i class="bi bi-x"></i>
+  </button>
+</div>
+
+<select class="lb-year-select" [(ngModel)]="selectedYear" (change)="onYearChange()">
+  <option *ngFor="let y of yearOptions" [value]="y">{{ y }}</option>
+</select>
+
+<div class="lb-toolbar-btns">
+  <button class="lb-btn lb-btn-clear" (click)="clearFilters()">
+    {{ langService.t('common.clear') }}
+  </button>
+  <button class="lb-btn lb-btn-refresh" (click)="loadBalances()">
+    <i class="bi bi-arrow-clockwise"></i> {{ langService.t('common.refresh') }}
+  </button>
+  <div class="lb-toolbar-divider"></div>
+  <button class="lb-btn lb-btn-export" (click)="exportToExcel()">
+    <i class="bi bi-download"></i> {{ langService.t('common.export') }}
+  </button>
+  <button class="lb-btn lb-btn-collective" (click)="openCollectiveModal()">
+    <i class="bi bi-people-fill"></i> {{ langService.t('lb.btn.collective') }}
+  </button>
+  <div class="lb-toolbar-divider"></div>
+  <button class="lb-btn lb-btn-add" (click)="createBalance()">
+    <i class="bi bi-plus-lg"></i> {{ langService.t('lb.btn.add') }}
+  </button>
+</div>
   </div>
 
   <!-- ── Grid Card ─────────────────────────────────────────────────── -->

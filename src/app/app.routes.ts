@@ -35,7 +35,7 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () => import('./modules/dashboard/dashboard.component')
           .then(m => m.DashboardComponent),
-        data: { breadcrumb: 'Dashboard' },
+        data: { breadcrumb: 'nav.dashboard' },
       },
 
       // ── User Management (Admin only) ──────────────────────────────
@@ -43,7 +43,7 @@ export const routes: Routes = [
         path: 'user-management',
         loadComponent: () => import('./modules/user-management/user-management.component')
           .then(m => m.UserManagementComponent),
-        data: { breadcrumb: 'User Management' },
+        data: { breadcrumb: 'nav.userManagement' },
       },
 
       // ── Employees ─────────────────────────────────────────────────
@@ -54,7 +54,7 @@ export const routes: Routes = [
             path: '',
             loadComponent: () => import('./modules/employees/employee-list/employee-list.component')
               .then(m => m.EmployeeListComponent),
-            data: { breadcrumb: 'Employees' },
+            data: { breadcrumb: 'nav.employees' },
           },
           {
             path: 'create',
@@ -82,7 +82,7 @@ export const routes: Routes = [
         path: 'departments',
         loadChildren: () => import('./modules/departments/department.module')
           .then(m => m.DepartmentModule),
-        data: { breadcrumb: 'Departments' },
+        data: { breadcrumb: 'nav.departments' },
       },
 
       // ── Designations ──────────────────────────────────────────────
@@ -93,7 +93,7 @@ export const routes: Routes = [
             path: '',
             loadComponent: () => import('./modules/designation/designation-list/designation-list.component')
               .then(m => m.DesignationListComponent),
-            data: { breadcrumb: 'Designations' },
+            data: { breadcrumb: 'nav.designations' },
           },
           {
             path: 'create',
@@ -119,7 +119,7 @@ export const routes: Routes = [
             path: 'list',
             loadComponent: () => import('./modules/leave/leave-list/leave-list.component')
               .then(m => m.LeaveListComponent),
-            data: { breadcrumb: 'Leave Management' },
+            data: { breadcrumb: 'nav.leave' },
           },
         ]
       },
@@ -131,7 +131,7 @@ export const routes: Routes = [
             path: '',
             loadComponent: () => import('./modules/leave-type/leave-type-list/leave-type-list.component')
               .then(m => m.LeaveTypeListComponent),
-            data: { breadcrumb: 'Leave Types' },
+            data: { breadcrumb: 'nav.leaveTypes' }
           }
         ]
       },
@@ -144,7 +144,7 @@ export const routes: Routes = [
             path: 'list',
             loadComponent: () => import('./modules/leave-balance/leave-balance-list/leave-balance-list.component')
               .then(m => m.LeaveBalanceListComponent),
-            data: { breadcrumb: 'Leave Balances' },
+            data: { breadcrumb: 'nav.leaveBalances' },
           }
         ]
       },
@@ -159,7 +159,7 @@ export const routes: Routes = [
       {
         path: 'settings',
         component: SettingsComponent,
-        data: { breadcrumb: 'Settings' },
+        data: { breadcrumb: 'nav.settings' },
       },
 
     ],
