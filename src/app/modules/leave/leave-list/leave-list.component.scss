@@ -24,10 +24,10 @@
   margin-bottom: 20px;
 }
 .ll-stat         { padding: 20px 24px; border-radius: 10px; border: 1px solid transparent; }
-.ll-stat-blue    { background: #eff6ff; border-color: #bfdbfe; }
-.ll-stat-green   { background: #f0fdf4; border-color: #bbf7d0; }
-.ll-stat-yellow  { background: #fffbeb; border-color: #fde68a; }
-.ll-stat-red     { background: #fef2f2; border-color: #fecaca; }
+.ll-stat-blue    { background: #ffffff;border-color: #e5e7eb; }
+.ll-stat-green   { background: #ffffff;border-color: #e5e7eb; }
+.ll-stat-yellow  { background: #ffffff;border-color: #e5e7eb; }
+.ll-stat-red     { background: #ffffff;border-color: #e5e7eb; }
 .ll-stat-label   { font-size: 13px; color: #6b7280; margin: 0 0 6px; font-weight: 400; }
 .ll-stat-value   { font-size: 28px; font-weight: 700; margin: 0; line-height: 1; }
 .ll-stat-blue   .ll-stat-value { color: #1d4ed8; }
@@ -302,7 +302,6 @@ ag-grid-angular { display: block; width: 100%; }
   cursor: not-allowed;
 }
 
-.ll-toolbar-btns { position: relative; }
 
 .ll-bulk-wrapper {
   position: relative;
@@ -572,8 +571,18 @@ ag-grid-angular .ag-cell[col-id="employeeName"] .ag-cell-value {
 
 // ── Bulk menu — wider for Marathi labels ─────────────────────────────
 .ll-bulk-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
   min-width: 240px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  z-index: 9999;
+  overflow: hidden;
   font-family: 'Sakal Marathi', 'Noto Sans Devanagari', Arial, sans-serif;
+  animation: llFadeIn 0.15s ease;
 }
 
 // ── Responsive: stack date fields on small screens ────────────────────

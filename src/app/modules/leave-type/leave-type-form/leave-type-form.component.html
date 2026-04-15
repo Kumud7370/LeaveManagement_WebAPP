@@ -18,208 +18,209 @@
   <form *ngIf="!loadingLeaveType" [formGroup]="leaveTypeForm" (ngSubmit)="onSubmit()">
 
     <!-- Name + Code -->
- <!-- Marathi Name + Code -->
-<div class="hl-form-row">
-  <div class="hl-form-group">
-    <label class="hl-label">
-      {{ langService.t('lt.form.nameMr') }}
-    </label>
-    <input type="text" formControlName="nameMr" class="hl-input"
-      [placeholder]="langService.t('lt.form.nameMrPlaceholder')"
-      [class.hl-input-error]="isInvalid('nameMr')" />
-    <span class="hl-hint-msg">{{ langService.t('lt.form.nameMrHint') }}</span>
-  </div>
-  <div class="hl-form-group">
-    <label class="hl-label">
-      {{ langService.t('lt.form.code') }} <span class="hl-required">*</span>
-    </label>
-    <input type="text" formControlName="code" class="hl-input"
-      [placeholder]="langService.t('lt.form.codePlaceholder')"
-      [class.hl-input-error]="isInvalid('code')"
-      (input)="onCodeInput($event)" />
-    <span class="hl-error-msg" *ngIf="isInvalid('code')">{{ getError('code') }}</span>
-    <span class="hl-hint-msg">{{ langService.t('lt.form.codeHint') }}</span>
-  </div>
-</div>
-
-<!-- English Name (hidden but required — auto-filled from nameMr) -->
-<div class="hl-form-group">
-  <label class="hl-label">
-    {{ langService.t('lt.form.name') }} <span class="hl-required">*</span>
-  </label>
-  <input type="text" formControlName="name" class="hl-input"
-    [placeholder]="langService.t('lt.form.namePlaceholder')"
-    [class.hl-input-error]="isInvalid('name')" />
-  <span class="hl-error-msg" *ngIf="isInvalid('name')">{{ getError('name') }}</span>
-</div>
-
-<!-- Description -->
-<div class="hl-form-group">
-  <label class="hl-label">{{ langService.t('lt.form.description') }}</label>
-  <textarea formControlName="description" rows="3" class="hl-input hl-textarea"
-    [placeholder]="langService.t('lt.form.descriptionPlaceholder')"
-    [class.hl-input-error]="isInvalid('description')"></textarea>
-  <div class="hl-textarea-footer">
-    <span class="hl-error-msg" *ngIf="isInvalid('description')">{{ getError('description') }}</span>
-    <span class="hl-char-count" [class.hl-char-over]="(leaveTypeForm.get('description')?.value?.length || 0) > 450">
-      {{ leaveTypeForm.get('description')?.value?.length || 0 }}/500
-    </span>
-  </div>
-</div>
-
-<!-- Max Days + Notice Days + Display Order -->
-<div class="hl-form-row hl-form-row-3">
-  <div class="hl-form-group">
-    <label class="hl-label">
-      {{ langService.t('lt.form.maxDays') }} <span class="hl-required">*</span>
-    </label>
-    <div class="hl-input-unit">
-      <input type="number" formControlName="maxDaysPerYear" class="hl-input" min="1" max="365" placeholder="21"
-        [class.hl-input-error]="isInvalid('maxDaysPerYear')" />
-      <span class="hl-unit">{{ langService.t('lt.form.daysUnit') }}</span>
-    </div>
-    <span class="hl-error-msg" *ngIf="isInvalid('maxDaysPerYear')">{{ getError('maxDaysPerYear') }}</span>
-  </div>
-  <div class="hl-form-group">
-    <label class="hl-label">{{ langService.t('lt.form.minNotice') }}</label>
-    <div class="hl-input-unit">
-      <input type="number" formControlName="minimumNoticeDays" class="hl-input" min="0" placeholder="0"
-        [class.hl-input-error]="isInvalid('minimumNoticeDays')" />
-      <span class="hl-unit">{{ langService.t('lt.form.daysUnit') }}</span>
-    </div>
-    <span class="hl-error-msg" *ngIf="isInvalid('minimumNoticeDays')">{{ getError('minimumNoticeDays') }}</span>
-  </div>
-  <div class="hl-form-group">
-    <label class="hl-label">{{ langService.t('lt.form.displayOrder') }}</label>
-    <input type="number" formControlName="displayOrder" class="hl-input" min="0" placeholder="0"
-      [class.hl-input-error]="isInvalid('displayOrder')" />
-    <span class="hl-error-msg" *ngIf="isInvalid('displayOrder')">{{ getError('displayOrder') }}</span>
-  </div>
-</div>
-
-<!-- Toggle Flags -->
-<div class="hl-section">
-  <h4 class="hl-section-title">{{ langService.t('lt.form.rulesTitle') }}</h4>
-  <div class="hl-toggles-grid">
-
-    <div class="hl-toggle-card">
-      <label class="hl-toggle-label">
-        <div class="hl-toggle-switch">
-          <input type="checkbox" formControlName="isPaidLeave" />
-          <span class="hl-slider"></span>
-        </div>
-        <div class="hl-toggle-content">
-          <i class="bi bi-cash-coin hl-toggle-icon" style="color:#10b981;"></i>
-          <div>
-            <span class="hl-toggle-title">Paid Leave</span>
-            <span class="hl-toggle-desc">Uncheck for Half Pay / Unpaid leave types</span>
-          </div>
-        </div>
-      </label>
-    </div>
-
-    <!-- Requires Approval -->
-    <div class="hl-toggle-card">
-      <label class="hl-toggle-label">
-        <div class="hl-toggle-switch">
-          <input type="checkbox" formControlName="requiresApproval" />
-          <span class="hl-slider"></span>
-        </div>
-        <div class="hl-toggle-content">
-          <i class="bi bi-person-check hl-toggle-icon" style="color:#3b82f6;"></i>
-          <div>
-            <span class="hl-toggle-title">{{ langService.t('lt.form.toggle.requiresApproval') }}</span>
-            <span class="hl-toggle-desc">{{ langService.t('lt.form.toggle.requiresApprovalDesc') }}</span>
-          </div>
-        </div>
-      </label>
-    </div>
-
-    <!-- Requires Document -->
-    <div class="hl-toggle-card">
-      <label class="hl-toggle-label">
-        <div class="hl-toggle-switch">
-          <input type="checkbox" formControlName="requiresDocument" />
-          <span class="hl-slider"></span>
-        </div>
-        <div class="hl-toggle-content">
-          <i class="bi bi-file-earmark-check hl-toggle-icon" style="color:#7c3aed;"></i>
-          <div>
-            <span class="hl-toggle-title">{{ langService.t('lt.form.toggle.requiresDocument') }}</span>
-            <span class="hl-toggle-desc">{{ langService.t('lt.form.toggle.requiresDocumentDesc') }}</span>
-          </div>
-        </div>
-      </label>
-    </div>
-
-    <!-- Carry Forward -->
-    <div class="hl-toggle-card">
-      <label class="hl-toggle-label">
-        <div class="hl-toggle-switch">
-          <input type="checkbox" formControlName="isCarryForward" (change)="onCarryForwardChange()" />
-          <span class="hl-slider"></span>
-        </div>
-        <div class="hl-toggle-content">
-          <i class="bi bi-arrow-repeat hl-toggle-icon" style="color:#f59e0b;"></i>
-          <div>
-            <span class="hl-toggle-title">{{ langService.t('lt.form.toggle.carryForward') }}</span>
-            <span class="hl-toggle-desc">{{ langService.t('lt.form.toggle.carryForwardDesc') }}</span>
-          </div>
-        </div>
-      </label>
-      <div class="hl-carry-extra" *ngIf="leaveTypeForm.get('isCarryForward')?.value">
-        <label class="hl-label" style="font-size:12px; margin-bottom:6px;">
-          {{ langService.t('lt.form.maxCarryForwardDays') }}
+    <!-- Marathi Name + Code -->
+    <div class="hl-form-row">
+      <div class="hl-form-group">
+        <label class="hl-label">
+          {{ langService.t('lt.form.nameMr') }}
         </label>
-        <div class="hl-input-unit">
-          <input type="number" formControlName="maxCarryForwardDays" class="hl-input" min="0" placeholder="0" />
-          <span class="hl-unit">{{ langService.t('lt.form.daysUnit') }}</span>
-        </div>
+        <input type="text" formControlName="nameMr" class="hl-input"
+          [placeholder]="langService.t('lt.form.nameMrPlaceholder')" [class.hl-input-error]="isInvalid('nameMr')" />
+        <span class="hl-hint-msg">{{ langService.t('lt.form.nameMrHint') }}</span>
+      </div>
+      <div class="hl-form-group">
+        <label class="hl-label">
+          {{ langService.t('lt.form.code') }} <span class="hl-required">*</span>
+        </label>
+        <input type="text" formControlName="code" class="hl-input"
+          [placeholder]="langService.t('lt.form.codePlaceholder')" [class.hl-input-error]="isInvalid('code')"
+          (input)="onCodeInput($event)" />
+        <span class="hl-error-msg" *ngIf="isInvalid('code')">{{ getError('code') }}</span>
+        <span class="hl-hint-msg">{{ langService.t('lt.form.codeHint') }}</span>
       </div>
     </div>
 
-    <!-- Active -->
-    <div class="hl-toggle-card">
-      <label class="hl-toggle-label">
-        <div class="hl-toggle-switch">
-          <input type="checkbox" formControlName="isActive" />
-          <span class="hl-slider"></span>
-        </div>
-        <div class="hl-toggle-content">
-          <i class="bi bi-power hl-toggle-icon" style="color:#10b981;"></i>
-          <div>
-            <span class="hl-toggle-title">{{ langService.t('lt.form.toggle.active') }}</span>
-            <span class="hl-toggle-desc">{{ langService.t('lt.form.toggle.activeDesc') }}</span>
-          </div>
-        </div>
+    <!-- English Name (hidden but required — auto-filled from nameMr) -->
+    <div class="hl-form-group">
+      <label class="hl-label">
+        {{ langService.t('lt.form.name') }} <span class="hl-required">*</span>
       </label>
+      <input type="text" formControlName="name" class="hl-input"
+        [placeholder]="langService.t('lt.form.namePlaceholder')" [class.hl-input-error]="isInvalid('name')" />
+      <span class="hl-error-msg" *ngIf="isInvalid('name')">{{ getError('name') }}</span>
     </div>
 
-  </div>
-</div>
+    <!-- Description -->
+    <div class="hl-form-group">
+      <label class="hl-label">{{ langService.t('lt.form.description') }}</label>
+      <textarea formControlName="description" rows="3" class="hl-input hl-textarea"
+        [placeholder]="langService.t('lt.form.descriptionPlaceholder')"
+        [class.hl-input-error]="isInvalid('description')"></textarea>
+      <div class="hl-textarea-footer">
+        <span class="hl-error-msg" *ngIf="isInvalid('description')">{{ getError('description') }}</span>
+        <span class="hl-char-count" [class.hl-char-over]="(leaveTypeForm.get('description')?.value?.length || 0) > 450">
+          {{ leaveTypeForm.get('description')?.value?.length || 0 }}/500
+        </span>
+      </div>
+    </div>
 
-<!-- Error Alert -->
-<div class="hl-alert hl-alert-error" *ngIf="formError">
-  <i class="bi bi-exclamation-triangle-fill"></i>
-  <span>{{ formError }}</span>
-</div>
+    <!-- Max Days + Notice Days + Display Order -->
+    <div class="hl-form-row hl-form-row-3">
+      <div class="hl-form-group">
+        <label class="hl-label">
+          {{ langService.t('lt.form.maxDays') }} <span class="hl-required">*</span>
+        </label>
+        <div class="hl-input-unit">
+          <input type="number" formControlName="maxDaysPerYear" class="hl-input" min="1" max="365" placeholder="21"
+            [class.hl-input-error]="isInvalid('maxDaysPerYear')" />
+          <span class="hl-unit">{{ langService.t('lt.form.daysUnit') }}</span>
+        </div>
+        <span class="hl-error-msg" *ngIf="isInvalid('maxDaysPerYear')">{{ getError('maxDaysPerYear') }}</span>
+      </div>
+      <div class="hl-form-group">
+        <label class="hl-label">{{ langService.t('lt.form.minNotice') }}</label>
+        <div class="hl-input-unit">
+          <input type="number" formControlName="minimumNoticeDays" class="hl-input" min="0" placeholder="0"
+            [class.hl-input-error]="isInvalid('minimumNoticeDays')" />
+          <span class="hl-unit">{{ langService.t('lt.form.daysUnit') }}</span>
+        </div>
+        <span class="hl-error-msg" *ngIf="isInvalid('minimumNoticeDays')">{{ getError('minimumNoticeDays') }}</span>
+      </div>
+      <div class="hl-form-group">
+        <label class="hl-label">{{ langService.t('lt.form.displayOrder') }}</label>
+        <input type="number" formControlName="displayOrder" class="hl-input" min="0" placeholder="0"
+          [class.hl-input-error]="isInvalid('displayOrder')" />
+        <span class="hl-error-msg" *ngIf="isInvalid('displayOrder')">{{ getError('displayOrder') }}</span>
+      </div>
+    </div>
 
-<!-- Actions -->
-<div class="hl-form-actions">
-  <button type="button" class="hl-form-btn hl-form-btn-cancel" (click)="onCancel()" [disabled]="submitting">
-    {{ langService.t('common.cancel') }}
-  </button>
-  <button type="submit" class="hl-form-btn hl-form-btn-submit" [disabled]="submitting || leaveTypeForm.invalid">
-    <ng-container *ngIf="!submitting">
-      <i class="bi bi-check-circle"></i>
-      {{ isEditMode ? langService.t('lt.form.updateBtn') : langService.t('lt.form.createBtn') }}
-    </ng-container>
-    <ng-container *ngIf="submitting">
-      <span class="hl-btn-spinner"></span>
-      {{ isEditMode ? langService.t('common.updating') : langService.t('common.creating') }}
-    </ng-container>
-  </button>
-</div>
+    <!-- Toggle Flags -->
+    <div class="hl-section">
+      <h4 class="hl-section-title">{{ langService.t('lt.form.rulesTitle') }}</h4>
+      <div class="hl-toggles-grid">
 
-</form>
+        <div class="hl-toggle-card">
+          <label class="hl-toggle-label">
+            <div class="hl-toggle-switch">
+              <input type="checkbox" formControlName="isPaidLeave" />
+              <span class="hl-slider"></span>
+            </div>
+            <div class="hl-toggle-content">
+              <i class="bi bi-cash-coin hl-toggle-icon" style="color:#10b981;"></i>
+              <div>
+                <span class="hl-toggle-title">
+                  {{ langService.t('lt.form.toggle.paidLeave') }}
+                </span>
+                <span class="hl-toggle-desc">
+                  {{ langService.t('lt.form.toggle.paidLeaveDesc') }}
+                </span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Requires Approval -->
+        <div class="hl-toggle-card">
+          <label class="hl-toggle-label">
+            <div class="hl-toggle-switch">
+              <input type="checkbox" formControlName="requiresApproval" />
+              <span class="hl-slider"></span>
+            </div>
+            <div class="hl-toggle-content">
+              <i class="bi bi-person-check hl-toggle-icon" style="color:#3b82f6;"></i>
+              <div>
+                <span class="hl-toggle-title">{{ langService.t('lt.form.toggle.requiresApproval') }}</span>
+                <span class="hl-toggle-desc">{{ langService.t('lt.form.toggle.requiresApprovalDesc') }}</span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Requires Document -->
+        <div class="hl-toggle-card">
+          <label class="hl-toggle-label">
+            <div class="hl-toggle-switch">
+              <input type="checkbox" formControlName="requiresDocument" />
+              <span class="hl-slider"></span>
+            </div>
+            <div class="hl-toggle-content">
+              <i class="bi bi-file-earmark-check hl-toggle-icon" style="color:#7c3aed;"></i>
+              <div>
+                <span class="hl-toggle-title">{{ langService.t('lt.form.toggle.requiresDocument') }}</span>
+                <span class="hl-toggle-desc">{{ langService.t('lt.form.toggle.requiresDocumentDesc') }}</span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Carry Forward -->
+        <div class="hl-toggle-card">
+          <label class="hl-toggle-label">
+            <div class="hl-toggle-switch">
+              <input type="checkbox" formControlName="isCarryForward" (change)="onCarryForwardChange()" />
+              <span class="hl-slider"></span>
+            </div>
+            <div class="hl-toggle-content">
+              <i class="bi bi-arrow-repeat hl-toggle-icon" style="color:#f59e0b;"></i>
+              <div>
+                <span class="hl-toggle-title">{{ langService.t('lt.form.toggle.carryForward') }}</span>
+                <span class="hl-toggle-desc">{{ langService.t('lt.form.toggle.carryForwardDesc') }}</span>
+              </div>
+            </div>
+          </label>
+          <div class="hl-carry-extra" *ngIf="leaveTypeForm.get('isCarryForward')?.value">
+            <label class="hl-label" style="font-size:12px; margin-bottom:6px;">
+              {{ langService.t('lt.form.maxCarryForwardDays') }}
+            </label>
+            <div class="hl-input-unit">
+              <input type="number" formControlName="maxCarryForwardDays" class="hl-input" min="0" placeholder="0" />
+              <span class="hl-unit">{{ langService.t('lt.form.daysUnit') }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active -->
+        <div class="hl-toggle-card">
+          <label class="hl-toggle-label">
+            <div class="hl-toggle-switch">
+              <input type="checkbox" formControlName="isActive" />
+              <span class="hl-slider"></span>
+            </div>
+            <div class="hl-toggle-content">
+              <i class="bi bi-power hl-toggle-icon" style="color:#10b981;"></i>
+              <div>
+                <span class="hl-toggle-title">{{ langService.t('lt.form.toggle.active') }}</span>
+                <span class="hl-toggle-desc">{{ langService.t('lt.form.toggle.activeDesc') }}</span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Error Alert -->
+    <div class="hl-alert hl-alert-error" *ngIf="formError">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ formError }}</span>
+    </div>
+
+    <!-- Actions -->
+    <div class="hl-form-actions">
+      <button type="button" class="hl-form-btn hl-form-btn-cancel" (click)="onCancel()" [disabled]="submitting">
+        {{ langService.t('common.cancel') }}
+      </button>
+      <button type="submit" class="hl-form-btn hl-form-btn-submit" [disabled]="submitting || leaveTypeForm.invalid">
+        <ng-container *ngIf="!submitting">
+          <i class="bi bi-check-circle"></i>
+          {{ isEditMode ? langService.t('lt.form.updateBtn') : langService.t('lt.form.createBtn') }}
+        </ng-container>
+        <ng-container *ngIf="submitting">
+          <span class="hl-btn-spinner"></span>
+          {{ isEditMode ? langService.t('common.updating') : langService.t('common.creating') }}
+        </ng-container>
+      </button>
+    </div>
+
+  </form>
 </div>

@@ -57,6 +57,7 @@ export interface BulkInitializeBalanceDto {
 
 export interface LeaveBalanceFilterDto {
   employeeId?: string;
+  employeeName?: string;
   leaveTypeId?: string;
   year?: number;
   minAvailableBalance?: number;

@@ -115,6 +115,28 @@ export class EmployeeDetailsComponent implements OnInit, OnDestroy {
     return this.employee.lastNameMr;
   }
 
+  getInitials(): string {
+  if (!this.employee) return '?';
+  const first = this.employee.firstNameMr || this.employee.firstName || '';
+  const last  = this.employee.lastNameMr  || this.employee.lastName  || '';
+  return (first.charAt(0) + last.charAt(0)).toUpperCase() || '?';
+}
+
+getAltNames(): { label: string; value: string; cls: string }[] {
+  if (!this.employee) return [];
+  const current = this.langService.currentLang;
+  const results: { label: string; value: string; cls: string }[] = [];
+
+  const en = this.stripLangPrefix(this.employee.fullNameEn || '');
+  const hi = this.stripLangPrefix(this.employee.fullNameHi || '');
+  const mr = this.stripLangPrefix(this.employee.fullName   || '');
+
+  if (current !== 'en' && en) results.push({ label: 'EN', value: en, cls: 'ed-lang-en' });
+  if (current !== 'hi' && hi) results.push({ label: 'HI', value: hi, cls: 'ed-lang-hi' });
+  if (current !== 'mr' && mr) results.push({ label: 'MR', value: mr, cls: 'ed-lang-mr' });
+
+  return results;
+}
  
   private stripLangPrefix(name: string): string {
     return name.replace(/^(EN|HI|MR|en|hi|mr):\s*/i, '').trim();

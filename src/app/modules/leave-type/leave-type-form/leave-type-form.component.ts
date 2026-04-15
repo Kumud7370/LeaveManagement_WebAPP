@@ -101,11 +101,11 @@ export class LeaveTypeFormComponent implements OnInit {
   }
 
   onCodeInput(e: Event): void {
-  const input = e.target as HTMLInputElement;
-  const upper = input.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); // ← allow numbers
-  this.leaveTypeForm.get('code')?.setValue(upper, { emitEvent: false });
-  input.value = upper;
-}
+    const input = e.target as HTMLInputElement;
+    const upper = input.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); // ← allow numbers
+    this.leaveTypeForm.get('code')?.setValue(upper, { emitEvent: false });
+    input.value = upper;
+  }
 
   onCarryForwardChange(): void {
     if (!this.leaveTypeForm.get('isCarryForward')?.value) {
@@ -123,7 +123,8 @@ export class LeaveTypeFormComponent implements OnInit {
 
     const basePayload = {
       name: (v.name as string).trim(),
-      nameMr: (v.nameMr as string)?.trim() || null,
+      nameMr: v.nameMr || undefined,
+      nameHi: v.nameHi || undefined,
       code: (v.code as string).trim().toUpperCase(),
       description: (v.description as string) ?? '',
       isPaidLeave: v.isPaidLeave as boolean,

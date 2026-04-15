@@ -8,9 +8,9 @@
           <i class="fas fa-bars"></i>
         </button>
         <div class="breadcrumb">
-          <span>Home</span>
+          <span>{{ langService.t('nav.home') }}</span>
           <i class="fas fa-chevron-right separator"></i>
-          <span>{{ currentPageTitle }}</span>
+          <span>{{ langService.t(currentPageTitle) }}</span>
         </div>
       </div>
 
@@ -31,21 +31,22 @@
             <div class="settings-dropdown" *ngIf="showSettingsMenu" (click)="$event.stopPropagation()">
               <button class="settings-dropdown-item" (click)="goToSettings()">
                 <i class="fas fa-sliders-h"></i>
-                <span>Settings</span>
+                <span>{{ langService.t('nav.settings') }}</span>
               </button>
               <button class="settings-dropdown-item" (click)="goToProfile()">
                 <i class="fas fa-user-circle"></i>
-                <span>Profile</span>
+                <span>{{ langService.t('nav.profile') }}</span>
               </button>
               <div class="settings-dropdown-divider"></div>
               <button class="settings-dropdown-item" (click)="toggleTheme()">
                 <i class="fas" [class.fa-moon]="currentTheme === 'light'" [class.fa-sun]="currentTheme === 'dark'"></i>
-                <span>{{ currentTheme === 'light' ? 'Dark Mode' : 'Light Mode' }}</span>
+                <span>{{ currentTheme === 'light' ? langService.t('nav.darkMode') : langService.t('nav.lightMode')
+                  }}</span>
               </button>
               <div class="settings-dropdown-divider"></div>
               <button class="settings-dropdown-item settings-dropdown-item--danger" (click)="logout()">
                 <i class="fas fa-sign-out-alt"></i>
-                <span>Logout</span>
+                <span>{{ langService.t('nav.logout') }}</span>
               </button>
             </div>
           </div>

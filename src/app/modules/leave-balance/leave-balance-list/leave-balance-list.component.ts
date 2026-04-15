@@ -63,16 +63,14 @@ export class LeaveBalanceListComponent implements OnInit, OnDestroy {
 
   loading = false;
   error:  string | null = null;
+  searchTerm = '';
 
-  // Form modal
   showFormModal     = false;
   formMode: 'create' | 'edit' = 'create';
   selectedBalanceId: string | null = null;
 
-  // Collective modal
   showCollectiveModal = false;
 
-  // ── Adjust Balance modal ──────────────────────────────────────────
   showAdjustModal       = false;
   adjustingBalance:     LeaveBalance | null = null;
   adjustDays:           number = 0;
@@ -80,7 +78,6 @@ export class LeaveBalanceListComponent implements OnInit, OnDestroy {
   adjustLoading         = false;
   adjustValidationError: string | null = null;
 
-  // Pagination
   currentPage  = 1;
   pageSize     = 10;
   totalPages   = 0;
@@ -90,7 +87,6 @@ export class LeaveBalanceListComponent implements OnInit, OnDestroy {
   selectedYear = new Date().getFullYear();
   yearOptions: number[] = [];
 
-  // Stats
   totalEmployees  = 0;
   totalAvailable  = 0;
   avgUtilization  = 0;
@@ -105,6 +101,7 @@ export class LeaveBalanceListComponent implements OnInit, OnDestroy {
   private destroy$          = new Subject<void>();
   private resizeObserver!:  ResizeObserver;
   private sidebarResizeTimer: any = null;
+  private searchTimer: any = null;
 
   defaultColDef: ColDef = {
     sortable: true, filter: true, floatingFilter: true,
@@ -186,12 +183,23 @@ ngOnInit(): void {
       field: 'leaveTypeName',
       width: 160, minWidth: 130,
       cellRenderer: (p: any) => {
-        if (!p.value) return '';
-        const c = p.data?.leaveTypeColor || '#3b82f6';
-        return `<span style="display:inline-flex;align-items:center;padding:3px 10px;
-          background:${c}${isDark ? '30' : '18'};color:${c};border:1px solid ${c}${isDark ? '60' : '40'};
-          border-radius:5px;font-size:12px;font-weight:600;">${p.value}</span>`;
-      }
+  const lang = this.langService.currentLang;
+
+  const lt = this.leaveTypes.find(x => x.id === p.data.leaveTypeId);
+
+  let name = p.value;
+
+  if (lt) {
+    if (lang === 'mr') name = lt.nameMr || lt.name;
+    else if (lang === 'hi') name = lt.nameHi || lt.name;
+  }
+
+  const c = p.data?.leaveTypeColor || '#3b82f6';
+
+  return `<span style="display:inline-flex;align-items:center;padding:3px 10px;
+    background:${c}18;color:${c};border:1px solid ${c}40;
+    border-radius:5px;font-size:12px;font-weight:600;">${name}</span>`;
+}
     },
     {
       headerName: t('lb.col.year'),
@@ -349,13 +357,29 @@ ngOnInit(): void {
 
   onYearChange():   void { this.currentPage = 1; this.loadBalances(); }
   onFilterChange(): void { this.currentPage = 1; this.loadBalances(); }
+  onSearchChange(): void {
+  clearTimeout(this.searchTimer);
+  this.searchTimer = setTimeout(() => {
+    this.filters.employeeName = this.searchTerm.trim() || undefined;
+    this.currentPage = 1;
+    this.loadBalances();
+  }, 350);
+}
+
+clearSearch(): void {
+  this.searchTerm = '';
+  this.filters.employeeName = undefined;
+  this.currentPage = 1;
+  this.loadBalances();
+}
 
   clearFilters(): void {
-    this.filters      = { pageNumber: 1, pageSize: 10, sortBy: 'year', sortDescending: true };
-    this.selectedYear = new Date().getFullYear();
-    this.currentPage  = 1;
-    this.loadBalances();
-  }
+  this.filters      = { pageNumber: 1, pageSize: 10, sortBy: 'year', sortDescending: true };
+  this.selectedYear = new Date().getFullYear();
+  this.searchTerm   = '';
+  this.currentPage  = 1;
+  this.loadBalances();
+}
 
   get activeFilterCount(): number {
     return [
@@ -504,30 +528,30 @@ ngOnInit(): void {
   }
 
   // ── Init Employee ─────────────────────────────────────────────────
-  async initializeEmployee(): Promise<void> {
-    const t = (k: string) => this.langService.t(k);
-    const { value: employeeId } = await Swal.fire({
-      title:          t('lb.swal.initTitle'),
-      input:          'text',
-      inputLabel:     t('lb.swal.initInputLabel'),
-      inputPlaceholder: t('lb.swal.initPlaceholder'),
-      showCancelButton:  true,
-      confirmButtonColor: '#10b981', cancelButtonColor: '#6b7280',
-      confirmButtonText: t('lb.swal.initBtn'),
-      cancelButtonText:  t('common.no'),
-      inputValidator: (v) => !v ? t('lb.swal.initRequired') : null
-    });
-    if (!employeeId) return;
-    this.leaveBalanceService.initializeBalanceForEmployee(employeeId, this.selectedYear).subscribe({
-      next: (res) => {
-        if (res.success) {
-          Swal.fire({ title: t('common.done'), text: t('lb.msg.initialized'), icon: 'success', timer: 2000, showConfirmButton: false });
-          this.loadBalances();
-        } else { Swal.fire(t('common.errorTitle'), res.message || t('lb.msg.initFailed'), 'error'); }
-      },
-      error: (e) => Swal.fire(t('common.errorTitle'), e.error?.message || t('common.error'), 'error')
-    });
-  }
+  // async initializeEmployee(): Promise<void> {
+  //   const t = (k: string) => this.langService.t(k);
+  //   const { value: employeeId } = await Swal.fire({
+  //     title:          t('lb.swal.initTitle'),
+  //     input:          'text',
+  //     inputLabel:     t('lb.swal.initInputLabel'),
+  //     inputPlaceholder: t('lb.swal.initPlaceholder'),
+  //     showCancelButton:  true,
+  //     confirmButtonColor: '#10b981', cancelButtonColor: '#6b7280',
+  //     confirmButtonText: t('lb.swal.initBtn'),
+  //     cancelButtonText:  t('common.no'),
+  //     inputValidator: (v) => !v ? t('lb.swal.initRequired') : null
+  //   });
+  //   if (!employeeId) return;
+  //   this.leaveBalanceService.initializeBalanceForEmployee(employeeId, this.selectedYear).subscribe({
+  //     next: (res) => {
+  //       if (res.success) {
+  //         Swal.fire({ title: t('common.done'), text: t('lb.msg.initialized'), icon: 'success', timer: 2000, showConfirmButton: false });
+  //         this.loadBalances();
+  //       } else { Swal.fire(t('common.errorTitle'), res.message || t('lb.msg.initFailed'), 'error'); }
+  //     },
+  //     error: (e) => Swal.fire(t('common.errorTitle'), e.error?.message || t('common.error'), 'error')
+  //   });
+  // }
 
   // ── Export ────────────────────────────────────────────────────────
   exportToExcel(): void {

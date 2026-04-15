@@ -11,6 +11,7 @@ import { Subject } from 'rxjs';
 import { OffcanvasModule } from '@coreui/angular';
 import { ProfileModalComponent } from '../../modules/profile/profile-modal.component';
 import { NotificationBellComponent } from '../../modules/notification/notification-bell-component';
+import { LanguageService } from '../../core/services/api/language.api';
 
 
 @Component({
@@ -34,6 +35,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
   private themeService = inject(ThemeService);
+  langService = inject(LanguageService);
 
   private destroy$ = new Subject<void>();
 

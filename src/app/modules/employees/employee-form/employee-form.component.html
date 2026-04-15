@@ -8,7 +8,7 @@
   </div>
 
   <!-- Form Content -->
-  <div class="form-content" *ngIf="!isLoading">
+  <div class="form-content" [style.display]="isLoading ? 'none' : 'block'">
     <!-- Header -->
     <div class="form-header">
       <div class="header-content">
